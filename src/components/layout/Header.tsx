@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 const NAV_ITEMS = [
   { href: '/', label: 'Trang chủ' },
   { href: '/pdf', label: 'PDF Tools' },
+  { href: '/qr', label: 'QR & Tiện ích' },
   { href: '/#tac-gia', label: 'Thông tin' },
   { href: '/#donate', label: 'Ủng hộ' },
 ];
@@ -39,7 +40,9 @@ export function Header() {
                 ? pathname === '/'
                 : item.href === '/pdf'
                   ? pathname.startsWith('/pdf')
-                  : false;
+                  : item.href === '/qr'
+                    ? pathname.startsWith('/qr')
+                    : false;
 
             return (
               <Link

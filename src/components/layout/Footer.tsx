@@ -26,6 +26,9 @@ export function Footer() {
             <Link href="/pdf" className="text-ink-muted transition-colors hover:text-accent-text">
               PDF Tools
             </Link>
+            <Link href="/qr" className="text-ink-muted transition-colors hover:text-accent-text">
+              QR &amp; Tiện ích
+            </Link>
             <Link
               href="/#tac-gia"
               className="text-ink-muted transition-colors hover:text-accent-text"

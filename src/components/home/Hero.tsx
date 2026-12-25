@@ -59,10 +59,10 @@ export function Hero() {
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
             <Link
-              href="/#bo-cong-cu"
+              href="/qr"
               className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface/90 px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-accent-soft hover:text-accent-text"
             >
-              Xem bộ công cụ
+              QR &amp; Tiện ích
             </Link>
           </div>
 
@@ -115,10 +115,10 @@ export function Hero() {
 
             <Link
               href="/pdf"
-              className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong py-2.5 text-xs font-semibold text-accent-text transition-colors hover:border-accent hover:bg-accent-soft/50"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong px-4 py-3 text-center text-xs font-semibold leading-relaxed text-accent-text transition-colors hover:border-accent hover:bg-accent-soft/50"
             >
-              Xem thêm 5 công cụ khác (Gỡ mật khẩu, Sắp xếp, Watermark, Đánh số, Nén)
-              <ArrowRight className="h-3.5 w-3.5" />
+              <span>Xem thêm 5 công cụ khác (Gỡ mật khẩu, Sắp xếp, Watermark, Đánh số, Nén)</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
             </Link>
           </div>
         </div>

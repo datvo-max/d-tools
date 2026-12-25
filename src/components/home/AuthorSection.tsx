@@ -73,14 +73,6 @@ export function AuthorSection() {
                 </a>
               ))}
             </div>
-
-            <p className="text-xs text-ink-subtle">
-              Bạn có thể cập nhật tên, ảnh đại diện, giới thiệu và liên kết cá nhân tại tệp{' '}
-              <code className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] text-ink">
-                src/config/site.ts
-              </code>
-              .
-            </p>
           </div>
         </div>
       </div>

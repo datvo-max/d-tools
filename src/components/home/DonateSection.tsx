@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
-import { Check, Coffee, Copy, Download, Heart, Info, QrCode } from 'lucide-react';
+import { Check, Coffee, Copy, Download, Heart, QrCode } from 'lucide-react';
 import { isDonateConfigured, siteConfig } from '@/config/site';
 import { buildVietQrUrl, cn, formatVnd } from '@/lib/utils';
 
@@ -10,14 +10,16 @@ export function DonateSection() {
   const { donate } = siteConfig;
   const configured = isDonateConfigured(donate);
 
-  const [selectedPreset, setSelectedPreset] = useState<number | 'custom'>(
-    donate.presets[1] ?? 50000
-  );
-  const [customAmount, setCustomAmount] = useState<string>('50000');
+  const defaultPreset = donate.presets.includes(99000)
+    ? 99000
+    : (donate.presets[2] ?? donate.presets[0] ?? 99000);
+
+  const [selectedPreset, setSelectedPreset] = useState<number | 'custom'>(defaultPreset);
+  const [customAmount, setCustomAmount] = useState<string>(String(defaultPreset));
   const [message, setMessage] = useState<string>(donate.defaultMessage);
   const [copiedField, setCopiedField] = useState<string | null>(null);
-  const [qrLoading, setQrLoading] = useState<boolean>(false);
   const [qrError, setQrError] = useState<boolean>(false);
+  const [displayedUrl, setDisplayedUrl] = useState<string>('');
   const [previewQrDataUrl, setPreviewQrDataUrl] = useState<string>('');
 
   const amount = useMemo(() => {
@@ -33,6 +35,7 @@ export function DonateSection() {
     return buildVietQrUrl(donate, amount, message);
   }, [configured, donate, amount, message]);
 
+  // Fallback local QR if no bank details are configured
   useEffect(() => {
     if (configured) return;
     let active = true;
@@ -55,11 +58,37 @@ export function DonateSection() {
     };
   }, [configured]);
 
+  // Preload VietQR smoothly with zero flashing/pulsing overlay
   useEffect(() => {
-    if (!vietQrUrl) return;
-    setQrLoading(true);
-    setQrError(false);
-  }, [vietQrUrl]);
+    if (!configured || !vietQrUrl || vietQrUrl === displayedUrl) return;
+    let cancelled = false;
+    const isInitial = !displayedUrl;
+
+    const timer = window.setTimeout(
+      () => {
+        const img = new window.Image();
+        img.onload = () => {
+          if (!cancelled) {
+            setQrError(false);
+            setDisplayedUrl(vietQrUrl);
+          }
+        };
+        img.onerror = () => {
+          if (!cancelled) {
+            setQrError(true);
+          }
+        };
+        img.src = vietQrUrl;
+      },
+      isInitial ? 0 : 250
+    );
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [configured, vietQrUrl]);
 
   async function handleCopy(field: string, value: string) {
     if (!value) return;
@@ -110,7 +139,7 @@ export function DonateSection() {
                       type="button"
                       onClick={() => setSelectedPreset(preset)}
                       className={cn(
-                        'rounded-full border px-4 py-2 text-sm font-semibold transition-all cursor-pointer',
+                        'rounded-full border px-4 py-2 text-sm font-semibold transition-colors cursor-pointer',
                         active
                           ? 'border-accent bg-accent text-accent-contrast shadow-xs'
                           : 'border-line-strong bg-surface text-ink-muted hover:border-accent hover:text-accent-text'
@@ -124,7 +153,7 @@ export function DonateSection() {
                   type="button"
                   onClick={() => setSelectedPreset('custom')}
                   className={cn(
-                    'rounded-full border px-4 py-2 text-sm font-semibold transition-all cursor-pointer',
+                    'rounded-full border px-4 py-2 text-sm font-semibold transition-colors cursor-pointer',
                     selectedPreset === 'custom'
                       ? 'border-accent bg-accent text-accent-contrast shadow-xs'
                       : 'border-line-strong bg-surface text-ink-muted hover:border-accent hover:text-accent-text'
@@ -144,7 +173,7 @@ export function DonateSection() {
                     inputMode="numeric"
                     value={customAmount}
                     onChange={(e) => setCustomAmount(e.target.value.replaceAll(/\D/g, ''))}
-                    placeholder="VD: 50000"
+                    placeholder="VD: 99000"
                     className="w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 font-mono text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
                   />
                 </label>
@@ -200,30 +229,9 @@ export function DonateSection() {
                 />
               </div>
             ) : (
-              <div className="flex items-start gap-3 rounded-2xl border border-dashed border-line-strong bg-surface/80 p-4 text-sm text-ink-muted">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-                <div className="space-y-1">
-                  <p className="font-semibold text-ink">Sẵn sàng tạo VietQR tự động</p>
-                  <p className="text-xs leading-relaxed">
-                    Hiện chưa điền thông tin tài khoản nhận. Chỉ cần cập nhật{' '}
-                    <code className="rounded bg-surface-muted px-1 py-0.5 font-mono text-[11px] text-ink">
-                      bankId
-                    </code>
-                    ,{' '}
-                    <code className="rounded bg-surface-muted px-1 py-0.5 font-mono text-[11px] text-ink">
-                      accountNumber
-                    </code>{' '}
-                    và{' '}
-                    <code className="rounded bg-surface-muted px-1 py-0.5 font-mono text-[11px] text-ink">
-                      accountName
-                    </code>{' '}
-                    trong{' '}
-                    <code className="rounded bg-surface-muted px-1 py-0.5 font-mono text-[11px] text-ink">
-                      src/config/site.ts
-                    </code>{' '}
-                    là mã VietQR sẽ tự động cập nhật theo số tiền và lời nhắn người dùng chọn.
-                  </p>
-                </div>
+              <div className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface/80 px-4 py-3 text-sm text-ink-muted">
+                <Heart className="h-4 w-4 shrink-0 text-accent" />
+                <span>Cảm ơn bạn đã sử dụng và ủng hộ {siteConfig.name}!</span>
               </div>
             )}
           </div>
@@ -233,7 +241,7 @@ export function DonateSection() {
               <div className="mb-3 flex items-center justify-between px-1">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-lime-900">
                   <QrCode className="h-4 w-4 text-lime-600" />
-                  {configured ? 'VietQR · Napas 247' : 'Xem trước khung QR'}
+                  {configured ? 'VietQR · Napas 247' : 'Mã QR giới thiệu'}
                 </span>
                 {amount > 0 ? (
                   <span className="rounded-full bg-lime-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-lime-900">
@@ -244,44 +252,41 @@ export function DonateSection() {
 
               <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl border border-lime-200 bg-white">
                 {configured ? (
-                  <>
-                    {qrLoading ? (
-                      <div className="absolute inset-0 animate-pulse bg-lime-50" />
-                    ) : null}
-                    {qrError ? (
-                      <div className="p-4 text-xs text-lime-900">
-                        Không tải được ảnh VietQR. Vui lòng kiểm tra mã ngân hàng/STK hoặc thử lại.
-                      </div>
-                    ) : (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={vietQrUrl}
-                        alt={`Mã VietQR ủng hộ ${siteConfig.name}`}
-                        className="h-full w-full object-contain p-1"
-                        onLoad={() => setQrLoading(false)}
-                        onError={() => {
-                          setQrLoading(false);
-                          setQrError(true);
-                        }}
-                      />
-                    )}
-                  </>
+                  qrError && !displayedUrl ? (
+                    <div className="p-4 text-xs text-lime-900">
+                      Không tải được ảnh VietQR. Vui lòng thử lại sau.
+                    </div>
+                  ) : displayedUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={displayedUrl}
+                      alt={`Mã VietQR ủng hộ ${siteConfig.name}`}
+                      className="h-full w-full object-contain p-1 transition-opacity duration-200"
+                    />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={vietQrUrl}
+                      alt={`Mã VietQR ủng hộ ${siteConfig.name}`}
+                      className="h-full w-full object-contain p-1"
+                      onLoad={() => setDisplayedUrl(vietQrUrl)}
+                      onError={() => setQrError(true)}
+                    />
+                  )
                 ) : previewQrDataUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={previewQrDataUrl}
-                    alt="Mã QR mẫu trỏ tới GitHub D-Tools"
-                    className="h-full w-full object-contain p-3 opacity-90"
+                    alt="Mã QR trỏ tới GitHub D-Tools"
+                    className="h-full w-full object-contain p-3"
                   />
-                ) : (
-                  <div className="h-full w-full animate-pulse bg-lime-50" />
-                )}
+                ) : null}
               </div>
 
               <p className="mt-3 text-xs font-medium text-lime-900/80">
                 {configured
                   ? `${donate.bankName || donate.bankId} · ${donate.accountName}`
-                  : 'QR mẫu trỏ đến GitHub D-Tools'}
+                  : 'Cảm ơn bạn đã ghé D-Tools!'}
               </p>
 
               {configured ? (

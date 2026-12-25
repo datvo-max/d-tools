@@ -1,8 +1,8 @@
-# D-Tools (`v1.0.1`)
+# D-Tools (`v1.1.0`)
 
 Bộ công cụ web miễn phí với tông màu **xanh lá mạ**, hỗ trợ giao diện **Sáng / Tối / Theo hệ thống**, và ưu tiên quyền riêng tư: **100% thao tác PDF chạy trực tiếp trên trình duyệt** (không tải tệp lên máy chủ).
 
-## Tính năng hiện có (`v1.0.1`)
+## Tính năng hiện có (`v1.1.0`)
 
 ### Trang chủ
 - Giới thiệu hệ sinh thái các bộ công cụ (**PDF Tools** sẵn sàng, cùng lộ trình các bộ công cụ tiếp theo).
@@ -20,6 +20,16 @@ Bộ công cụ web miễn phí với tông màu **xanh lá mạ**, hỗ trợ g
 8. **Đóng dấu Watermark** — Chữ tiếng Việt sắc nét hoặc logo PNG/JPG; chỉnh cỡ chữ, màu, độ mờ, góc xoay, vị trí (giữa / lặp lưới / trên / dưới), có xem trước trang 1.
 9. **Đánh số trang PDF** — 6 vị trí (trên/dưới × trái/giữa/phải), định dạng tiếng Việt, chọn số bắt đầu và tùy chọn bỏ qua trang bìa.
 10. **Nén & tối ưu PDF** — Tối ưu cấu trúc giữ nguyên vector/chữ, hoặc nén cân bằng / nén mạnh giảm dung lượng đáng kể.
+
+### Bộ QR & Tiện ích (8 công cụ)
+1. **Tạo mã QR tùy biến** — URL, văn bản, SĐT, email; tùy chỉnh màu, độ sửa lỗi, chèn logo ở giữa, tải PNG/SVG & chép ảnh.
+2. **Tạo mã VietQR** — Hỗ trợ 35 ngân hàng Việt Nam chuẩn Napas 247, chọn mẫu hiển thị, số tiền & nội dung CK.
+3. **Tạo mã QR WiFi** — Chia sẻ WiFi quét nhanh, xuất thẻ WiFi `.PNG` đẹp để in và dán.
+4. **Tạo QR danh thiếp (vCard)** — Chuẩn vCard 3.0, xuất PNG/SVG và tệp `.vcf`.
+5. **Quét mã QR từ ảnh / Camera** — Kéo thả ảnh, dán `Ctrl+V` hoặc quét camera ngay trên trình duyệt (`jsqr`).
+6. **Tạo mật khẩu mạnh** — Sinh bằng Web Crypto API, độ dài 8–64 ký tự, đo entropy.
+7. **Tạo UUID & Token** — UUID v4, Short ID, Hex token hàng loạt 1–50 mã.
+8. **Base64, URL & Slug tiếng Việt** — Mã hóa/giải mã UTF-8 và tạo slug SEO nhanh gọn.
 
 ## Tùy chỉnh thông tin cá nhân & VietQR Donate
 

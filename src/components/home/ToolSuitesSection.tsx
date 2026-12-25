@@ -27,8 +27,9 @@ export function ToolSuitesSection() {
           </p>
           <h2 className="text-3xl font-bold tracking-tight text-ink">Các bộ công cụ</h2>
           <p className="mt-2 max-w-2xl text-sm text-ink-muted sm:text-base">
-            Bắt đầu với bộ PDF Tools đầy đủ 10 tính năng. Các bộ công cụ tiếp theo sẽ được bổ sung
-            dần trong những phiên bản sau của D-Tools.
+            Khám phá bộ <strong>PDF Tools</strong> (10 tính năng) và <strong>QR &amp; Tiện ích</strong>{' '}
+            (8 tính năng) đã sẵn sàng. Các bộ công cụ tiếp theo sẽ được bổ sung dần trong những
+            phiên bản sau của D-Tools.
           </p>
         </div>
         <Link
@@ -40,7 +41,7 @@ export function ToolSuitesSection() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {siteConfig.suites.map((suite) => {
           const Icon = SUITE_ICONS[suite.icon];
           const isActive = suite.status === 'active';
@@ -51,8 +52,7 @@ export function ToolSuitesSection() {
                 key={suite.id}
                 href={suite.href}
                 className={cn(
-                  'group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-line-strong bg-surface p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:shadow-lg hover:shadow-lime-950/10',
-                  'md:col-span-2 lg:col-span-2'
+                  'group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-line-strong bg-surface p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:shadow-lg hover:shadow-lime-950/10'
                 )}
               >
                 <div
@@ -91,7 +91,7 @@ export function ToolSuitesSection() {
                 </div>
 
                 <div className="relative mt-6 inline-flex items-center gap-2 text-sm font-semibold text-accent-text">
-                  Khám phá tất cả công cụ PDF
+                  Khám phá bộ {suite.name}
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </div>
               </Link>

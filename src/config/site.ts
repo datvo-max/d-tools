@@ -44,7 +44,7 @@ export const siteConfig = {
   tagline: 'Bộ công cụ web miễn phí, xử lý trực tiếp trên trình duyệt',
   description:
     'Tập hợp các tiện ích nhanh gọn cho PDF và công việc hằng ngày. Mọi tệp đều được xử lý ngay trên thiết bị của bạn — không tải lên máy chủ, đảm bảo riêng tư tuyệt đối.',
-  version: '1.0.1',
+  version: '1.1.0',
   repoUrl: 'https://github.com/datvo-max/d-tools',
   author: {
     /** Tên hiển thị — chỉnh sửa trực tiếp tại đây */
@@ -88,7 +88,7 @@ export const siteConfig = {
     accountName: 'VO TAN DAT',
     template: 'compact2',
     defaultMessage: 'Ung ho D-Tools',
-    presets: [20000, 50000, 100000, 200000],
+    presets: [19000, 49000, 99000, 199000],
   } as DonateConfig,
   suites: [
     {
@@ -128,11 +128,11 @@ export const siteConfig = {
       id: 'qr',
       name: 'QR & Tiện ích',
       description:
-        'Tạo mã QR tùy biến màu sắc, QR WiFi, QR danh thiếp vCard và VietQR chuyển khoản nhanh.',
-      href: '#',
-      status: 'coming-soon',
-      badge: 'Sắp ra mắt',
-      highlights: ['QR WiFi', 'VietQR', 'Tải PNG/SVG'],
+        '8 công cụ tạo/quét mã QR và tiện ích nhanh trên trình duyệt: QR tùy biến có logo, VietQR, QR WiFi, danh thiếp vCard, quét QR từ ảnh/camera, tạo mật khẩu, UUID và mã hóa Base64/URL/Slug.',
+      href: '/qr',
+      status: 'active',
+      badge: '8 công cụ · Sẵn sàng',
+      highlights: ['QR tùy biến', 'VietQR', 'WiFi & vCard', 'Quét QR & Tiện ích'],
       icon: 'qr-code',
     },
   ] as ToolSuiteConfig[],

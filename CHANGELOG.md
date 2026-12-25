@@ -2,6 +2,26 @@
 
 Tất cả thay đổi đáng chú ý của **D-Tools** sẽ được ghi lại tại đây.
 
+## [1.1.0] - 2026-12-25
+
+### Thêm mới
+- Ra mắt bộ **QR & Tiện ích** gồm 8 công cụ xử lý 100% trên trình duyệt tại `/qr`:
+  1. Tạo mã QR tùy biến màu sắc, độ nét, chèn logo & tải PNG/SVG (`generate`)
+  2. Tạo mã VietQR chuyển khoản cho 35 ngân hàng Việt Nam (`vietqr`)
+  3. Tạo mã QR WiFi & tải thẻ WiFi in ấn PNG (`wifi`)
+  4. Tạo QR danh thiếp vCard 3.0 & tải tệp `.vcf` (`vcard`)
+  5. Quét mã QR từ ảnh, clipboard (`Ctrl+V`) hoặc camera trực tiếp (`scan`)
+  6. Tạo mật khẩu mạnh bằng Web Crypto API kèm đo entropy (`password`)
+  7. Tạo hàng loạt UUID v4, Short ID và Hex Token (`uuid`)
+  8. Mã hóa/giải mã Base64 UTF-8, URL Encode/Decode & tạo Slug tiếng Việt (`encoder`)
+- Thêm mục **QR & Tiện ích** lên thanh điều hướng, footer và kích hoạt trên trang chủ.
+
+### Cải thiện & Sửa lỗi
+- Cập nhật 4 nút chọn nhanh số tiền ủng hộ thành **19.000đ, 49.000đ, 99.000đ, 199.000đ**, mặc định chọn **99.000đ**.
+- Loại bỏ hiệu ứng nháy/chớp trên khung mã QR Donate (tải trước mượt mà và debounce khi đổi nội dung).
+- Xóa các dòng ghi chú kỹ thuật `src/config/site.ts` khỏi giao diện người dùng cuối.
+- Sửa lỗi padding nút **"Xem thêm 5 công cụ khác..."** trong khung truy cập nhanh trên Hero.
+
 ## [1.0.1] - 2026-12-25
 
 ### Cập nhật
