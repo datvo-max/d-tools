@@ -2,6 +2,12 @@
 
 Tất cả thay đổi đáng chú ý của **D-Tools** sẽ được ghi lại tại đây.
 
+## [1.0.1] - 2026-12-25
+
+### Cập nhật
+- Kích hoạt mã **VietQR tự động** cho khu vực Donate trên trang chủ (Techcombank · `1111397777` · `VO TAN DAT`).
+- Cập nhật tên tác giả thành **Võ Tấn Đạt** và nâng phiên bản ứng dụng lên `v1.0.1`.
+
 ## [1.0.0] - 2026-12-25
 
 ### Thêm mới

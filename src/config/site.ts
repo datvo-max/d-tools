@@ -44,11 +44,11 @@ export const siteConfig = {
   tagline: 'Bộ công cụ web miễn phí, xử lý trực tiếp trên trình duyệt',
   description:
     'Tập hợp các tiện ích nhanh gọn cho PDF và công việc hằng ngày. Mọi tệp đều được xử lý ngay trên thiết bị của bạn — không tải lên máy chủ, đảm bảo riêng tư tuyệt đối.',
-  version: '1.0.0',
+  version: '1.0.1',
   repoUrl: 'https://github.com/datvo-max/d-tools',
   author: {
     /** Tên hiển thị — chỉnh sửa trực tiếp tại đây */
-    name: 'Đạt Võ',
+    name: 'Võ Tấn Đạt',
     /** Chữ viết tắt hiển thị trong khung avatar mặc định */
     initials: 'DV',
     /** Đường dẫn ảnh đại diện (tùy chọn, VD: '/avatar.png'). Để trống sẽ dùng monogram xanh lá mạ. */
@@ -82,10 +82,10 @@ export const siteConfig = {
      *   accountNumber: '0123456789',
      *   accountName: 'VO TAN DAT',
      */
-    bankId: '',
-    bankName: '',
-    accountNumber: '',
-    accountName: '',
+    bankId: 'TCB',
+    bankName: 'Techcombank',
+    accountNumber: '1111397777',
+    accountName: 'VO TAN DAT',
     template: 'compact2',
     defaultMessage: 'Ung ho D-Tools',
     presets: [20000, 50000, 100000, 200000],
