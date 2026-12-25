@@ -44,7 +44,7 @@ export const siteConfig = {
   tagline: 'Bộ công cụ web miễn phí, xử lý trực tiếp trên trình duyệt',
   description:
     'Tập hợp các tiện ích nhanh gọn cho PDF và công việc hằng ngày. Mọi tệp đều được xử lý ngay trên thiết bị của bạn — không tải lên máy chủ, đảm bảo riêng tư tuyệt đối.',
-  version: '1.3.0',
+  version: '1.3.1',
   repoUrl: 'https://github.com/datvo-max/d-tools',
   author: {
     /** Tên hiển thị — chỉnh sửa trực tiếp tại đây */
@@ -54,7 +54,7 @@ export const siteConfig = {
     /** Đường dẫn ảnh đại diện (tùy chọn, VD: '/avatar.png'). Để trống sẽ dùng monogram xanh lá mạ. */
     avatarUrl: '',
     /** Vai trò / nghề nghiệp ngắn */
-    role: 'Lập trình viên & Người tạo D-Tools',
+    role: '',
     /** Đoạn giới thiệu ngắn */
     bio: 'Mình xây dựng D-Tools để chia sẻ miễn phí những công cụ nhỏ nhưng hữu ích cho công việc và học tập hằng ngày. Ưu tiên tốc độ, giao diện dễ chịu và tôn trọng quyền riêng tư của người dùng.',
     location: 'Việt Nam',

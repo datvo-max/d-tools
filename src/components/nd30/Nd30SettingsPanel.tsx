@@ -22,8 +22,10 @@ export function Nd30SettingsPanel({ settings, onChange }: Nd30SettingsPanelProps
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <label className="space-y-1">
-          <span className="text-[11px] font-medium text-ink-muted">Lề trên (20–25 mm)</span>
+        <label className="flex min-w-0 flex-col justify-end gap-1.5">
+          <span className="text-[11px] font-medium leading-tight text-ink-muted">
+            Lề trên <span className="block font-normal text-[10px] text-ink-subtle">(20–25 mm)</span>
+          </span>
           <input
             type="number"
             min={20}
@@ -32,12 +34,14 @@ export function Nd30SettingsPanel({ settings, onChange }: Nd30SettingsPanelProps
             onChange={(e) =>
               set('topMm', Math.max(20, Math.min(25, Number(e.target.value) || 20)))
             }
-            className="w-full rounded-xl border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink outline-none focus:border-accent"
+            className="h-9 w-full rounded-xl border border-line-strong bg-surface px-3 font-mono text-xs text-ink outline-none focus:border-accent"
           />
         </label>
 
-        <label className="space-y-1">
-          <span className="text-[11px] font-medium text-ink-muted">Lề dưới (20–25 mm)</span>
+        <label className="flex min-w-0 flex-col justify-end gap-1.5">
+          <span className="text-[11px] font-medium leading-tight text-ink-muted">
+            Lề dưới <span className="block font-normal text-[10px] text-ink-subtle">(20–25 mm)</span>
+          </span>
           <input
             type="number"
             min={20}
@@ -46,12 +50,14 @@ export function Nd30SettingsPanel({ settings, onChange }: Nd30SettingsPanelProps
             onChange={(e) =>
               set('bottomMm', Math.max(20, Math.min(25, Number(e.target.value) || 20)))
             }
-            className="w-full rounded-xl border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink outline-none focus:border-accent"
+            className="h-9 w-full rounded-xl border border-line-strong bg-surface px-3 font-mono text-xs text-ink outline-none focus:border-accent"
           />
         </label>
 
-        <label className="space-y-1">
-          <span className="text-[11px] font-medium text-ink-muted">Lề trái (30–35 mm)</span>
+        <label className="flex min-w-0 flex-col justify-end gap-1.5">
+          <span className="text-[11px] font-medium leading-tight text-ink-muted">
+            Lề trái <span className="block font-normal text-[10px] text-ink-subtle">(30–35 mm)</span>
+          </span>
           <input
             type="number"
             min={30}
@@ -60,12 +66,14 @@ export function Nd30SettingsPanel({ settings, onChange }: Nd30SettingsPanelProps
             onChange={(e) =>
               set('leftMm', Math.max(30, Math.min(35, Number(e.target.value) || 30)))
             }
-            className="w-full rounded-xl border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink outline-none focus:border-accent"
+            className="h-9 w-full rounded-xl border border-line-strong bg-surface px-3 font-mono text-xs text-ink outline-none focus:border-accent"
           />
         </label>
 
-        <label className="space-y-1">
-          <span className="text-[11px] font-medium text-ink-muted">Lề phải (15–20 mm)</span>
+        <label className="flex min-w-0 flex-col justify-end gap-1.5">
+          <span className="text-[11px] font-medium leading-tight text-ink-muted">
+            Lề phải <span className="block font-normal text-[10px] text-ink-subtle">(15–20 mm)</span>
+          </span>
           <input
             type="number"
             min={15}
@@ -74,32 +82,36 @@ export function Nd30SettingsPanel({ settings, onChange }: Nd30SettingsPanelProps
             onChange={(e) =>
               set('rightMm', Math.max(15, Math.min(20, Number(e.target.value) || 15)))
             }
-            className="w-full rounded-xl border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink outline-none focus:border-accent"
+            className="h-9 w-full rounded-xl border border-line-strong bg-surface px-3 font-mono text-xs text-ink outline-none focus:border-accent"
           />
         </label>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <label className="space-y-1">
-          <span className="text-[11px] font-medium text-ink-muted">Cỡ chữ nội dung</span>
+        <label className="flex min-w-0 flex-col justify-end gap-1.5">
+          <span className="text-[11px] font-medium leading-tight text-ink-muted whitespace-nowrap">
+            Cỡ chữ nội dung
+          </span>
           <select
             value={settings.bodyFontSizePt}
             onChange={(e) => set('bodyFontSizePt', Number(e.target.value) as 13 | 14)}
-            className="w-full rounded-xl border border-line-strong bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent"
+            className="h-9 w-full rounded-xl border border-line-strong bg-surface px-2.5 text-xs text-ink outline-none focus:border-accent"
           >
             <option value={13}>13 pt</option>
             <option value={14}>14 pt (Phổ biến)</option>
           </select>
         </label>
 
-        <label className="space-y-1">
-          <span className="text-[11px] font-medium text-ink-muted">Giãn dòng</span>
+        <label className="flex min-w-0 flex-col justify-end gap-1.5">
+          <span className="text-[11px] font-medium leading-tight text-ink-muted whitespace-nowrap">
+            Giãn dòng
+          </span>
           <select
             value={settings.lineSpacing}
             onChange={(e) =>
               set('lineSpacing', Number(e.target.value) as 1.15 | 1.25 | 1.3 | 1.5)
             }
-            className="w-full rounded-xl border border-line-strong bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent"
+            className="h-9 w-full rounded-xl border border-line-strong bg-surface px-2.5 text-xs text-ink outline-none focus:border-accent"
           >
             <option value={1.15}>1.15 lines</option>
             <option value={1.25}>1.25 lines (Chuẩn đẹp)</option>
@@ -108,20 +120,24 @@ export function Nd30SettingsPanel({ settings, onChange }: Nd30SettingsPanelProps
           </select>
         </label>
 
-        <label className="space-y-1">
-          <span className="text-[11px] font-medium text-ink-muted">Thụt đầu dòng</span>
+        <label className="flex min-w-0 flex-col justify-end gap-1.5">
+          <span className="text-[11px] font-medium leading-tight text-ink-muted whitespace-nowrap">
+            Thụt đầu dòng
+          </span>
           <select
             value={settings.firstLineIndentCm}
             onChange={(e) => set('firstLineIndentCm', Number(e.target.value) as 1.0 | 1.27)}
-            className="w-full rounded-xl border border-line-strong bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent"
+            className="h-9 w-full rounded-xl border border-line-strong bg-surface px-2.5 text-xs text-ink outline-none focus:border-accent"
           >
             <option value={1.27}>1,27 cm (0.5&quot;)</option>
             <option value={1.0}>1,0 cm</option>
           </select>
         </label>
 
-        <label className="space-y-1">
-          <span className="text-[11px] font-medium text-ink-muted">Cách đoạn (≥6 pt)</span>
+        <label className="flex min-w-0 flex-col justify-end gap-1.5">
+          <span className="text-[11px] font-medium leading-tight text-ink-muted whitespace-nowrap">
+            Cách đoạn (≥6 pt)
+          </span>
           <input
             type="number"
             min={6}
@@ -130,7 +146,7 @@ export function Nd30SettingsPanel({ settings, onChange }: Nd30SettingsPanelProps
             onChange={(e) =>
               set('spacingAfterPt', Math.max(6, Math.min(18, Number(e.target.value) || 6)))
             }
-            className="w-full rounded-xl border border-line-strong bg-surface px-3 py-1.5 font-mono text-xs text-ink outline-none focus:border-accent"
+            className="h-9 w-full rounded-xl border border-line-strong bg-surface px-3 font-mono text-xs text-ink outline-none focus:border-accent"
           />
         </label>
       </div>

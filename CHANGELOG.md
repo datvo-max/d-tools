@@ -2,6 +2,14 @@
 
 Tất cả thay đổi đáng chú ý của **D-Tools** sẽ được ghi lại tại đây.
 
+## [1.3.1] - 2026-12-25
+
+### Sửa lỗi & Cải thiện
+- Căn thẳng hàng 4 ô nhập lề trong `Nd30SettingsPanel` (tránh lệch hàng khi nhãn xuống dòng).
+- Ẩn dòng chức danh *"Lập trình viên & Người tạo D-Tools"* ở khu vực tác giả.
+- Rút gọn nút tải trong công cụ soạn văn bản thành **"Tải file Word (.DOCX)"**.
+- Đổi ô nhập **Ngày ban hành** sang hiển thị chuẩn **`dd/mm/yyyy`** kèm nút mở lịch chọn nhanh.
+
 ## [1.3.0] - 2026-12-25
 
 ### Thêm mới

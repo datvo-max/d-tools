@@ -34,7 +34,9 @@ export function AuthorSection() {
                 Người xây dựng
               </p>
               <h2 className="mt-1 text-2xl font-bold text-ink">{author.name}</h2>
-              <p className="text-sm font-medium text-ink-muted">{author.role}</p>
+              {author.role ? (
+                <p className="text-sm font-medium text-ink-muted">{author.role}</p>
+              ) : null}
               {author.location ? (
                 <p className="mt-1.5 inline-flex items-center gap-1 text-xs text-ink-subtle">
                   <MapPin className="h-3.5 w-3.5 text-accent" />

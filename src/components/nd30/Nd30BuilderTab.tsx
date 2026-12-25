@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { Download, Loader2 } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Calendar, Download, Loader2 } from 'lucide-react';
 import { Nd30A4Preview } from './Nd30A4Preview';
 import { Nd30SettingsPanel } from './Nd30SettingsPanel';
 import { downloadBlob } from '@/lib/pdf/common';
@@ -22,12 +22,45 @@ interface Nd30BuilderTabProps {
 
 const DOC_TYPES: Nd30DocType[] = ['cong-van', 'quyet-dinh', 'thong-bao', 'to-trinh'];
 
+function isoToDmy(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+}
+
+function dmyToIso(dmy: string): string | null {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(dmy.trim());
+  if (!m) return null;
+  const d = Number(m[1]);
+  const mo = Number(m[2]);
+  const y = Number(m[3]);
+  if (d < 1 || d > 31 || mo < 1 || mo > 12 || y < 1900 || y > 2200) return null;
+  return `${String(y).padStart(4, '0')}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
 export function Nd30BuilderTab({ settings, onSettingsChange }: Nd30BuilderTabProps) {
   const [draft, setDraft] = useState<Nd30DocumentDraft>(() => createSampleDraft('cong-van'));
+  const [dateInput, setDateInput] = useState<string>(() => isoToDmy(draft.date));
   const [busy, setBusy] = useState(false);
+  const pickerRef = useRef<HTMLInputElement | null>(null);
 
   function switchDocType(nextType: Nd30DocType) {
-    setDraft(createSampleDraft(nextType));
+    const next = createSampleDraft(nextType);
+    setDraft(next);
+    setDateInput(isoToDmy(next.date));
+  }
+
+  function handleDateTextChange(raw: string) {
+    setDateInput(raw);
+    const iso = dmyToIso(raw);
+    if (iso) {
+      update('date', iso);
+    }
+  }
+
+  function handlePickerChange(iso: string) {
+    if (!iso) return;
+    update('date', iso);
+    setDateInput(isoToDmy(iso));
   }
 
   function update<K extends keyof Nd30DocumentDraft>(key: K, value: Nd30DocumentDraft[K]) {
@@ -113,12 +146,45 @@ export function Nd30BuilderTab({ settings, onSettingsChange }: Nd30BuilderTabPro
               </label>
               <label className="space-y-1">
                 <span className="text-xs font-medium text-ink-muted">Ngày ban hành</span>
-                <input
-                  type="date"
-                  value={draft.date}
-                  onChange={(e) => update('date', e.target.value)}
-                  className="w-full rounded-xl border border-line-strong bg-canvas px-2.5 py-2 text-xs text-ink outline-none focus:border-accent"
-                />
+                <div className="relative flex items-center">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="dd/mm/yyyy"
+                    value={dateInput}
+                    onChange={(e) => handleDateTextChange(e.target.value)}
+                    onBlur={() => {
+                      const iso = dmyToIso(dateInput);
+                      if (iso) setDateInput(isoToDmy(iso));
+                    }}
+                    className="w-full rounded-xl border border-line-strong bg-canvas py-2 pr-8 pl-2.5 font-mono text-xs text-ink outline-none focus:border-accent"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Chọn ngày trên lịch"
+                    onClick={() => {
+                      const el = pickerRef.current;
+                      if (!el) return;
+                      if (typeof el.showPicker === 'function') {
+                        el.showPicker();
+                      } else {
+                        el.click();
+                      }
+                    }}
+                    className="absolute right-2 inline-flex h-6 w-6 items-center justify-center rounded-md text-ink-subtle hover:text-accent-text cursor-pointer"
+                  >
+                    <Calendar className="h-3.5 w-3.5" />
+                  </button>
+                  <input
+                    ref={pickerRef}
+                    type="date"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    value={draft.date}
+                    onChange={(e) => handlePickerChange(e.target.value)}
+                    className="pointer-events-none absolute right-0 bottom-0 h-0 w-0 opacity-0"
+                  />
+                </div>
               </label>
             </div>
           </div>
@@ -226,7 +292,7 @@ export function Nd30BuilderTab({ settings, onSettingsChange }: Nd30BuilderTabPro
             ) : (
               <>
                 <Download className="h-4 w-4" />
-                Tải file Word (.DOCX) chuẩn NĐ 30/2020
+                Tải file Word (.DOCX)
               </>
             )}
           </button>

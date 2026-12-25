@@ -1,8 +1,8 @@
-# D-Tools (`v1.3.0`)
+# D-Tools (`v1.3.1`)
 
 Bộ công cụ web miễn phí với tông màu **xanh lá mạ**, hỗ trợ giao diện **Sáng / Tối / Theo hệ thống**, và ưu tiên quyền riêng tư: **100% thao tác PDF chạy trực tiếp trên trình duyệt** (không tải tệp lên máy chủ).
 
-## Tính năng hiện có (`v1.3.0`)
+## Tính năng hiện có (`v1.3.1`)
 
 ### Trang chủ
 - Giới thiệu hệ sinh thái các bộ công cụ (**PDF Tools** sẵn sàng, cùng lộ trình các bộ công cụ tiếp theo).
