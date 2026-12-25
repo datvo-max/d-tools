@@ -45,9 +45,7 @@ export function Hero() {
           </h1>
 
           <p className="max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
-            {siteConfig.name} là nơi tổng hợp những tiện ích web gọn nhẹ mà mình xây dựng và chia
-            sẻ. Bắt đầu với bộ <strong className="font-semibold text-ink">PDF Tools</strong> —
-            mọi tệp đều được xử lý ngay trên trình duyệt, không tải lên máy chủ.
+            {siteConfig.author.bio}
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">

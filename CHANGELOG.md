@@ -2,6 +2,11 @@
 
 Tất cả thay đổi đáng chú ý của **D-Tools** sẽ được ghi lại tại đây.
 
+## [1.2.1] - 2026-12-25
+
+### Cập nhật
+- Đồng bộ đoạn mô tả chính trên phần **Hero** sử dụng trực tiếp nội dung giới thiệu D-Tools (`siteConfig.author.bio`).
+
 ## [1.2.0] - 2026-12-25
 
 ### Thêm mới
