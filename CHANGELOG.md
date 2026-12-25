@@ -2,6 +2,16 @@
 
 Tất cả thay đổi đáng chú ý của **D-Tools** sẽ được ghi lại tại đây.
 
+## [1.2.0] - 2026-12-25
+
+### Thêm mới
+- Bổ sung tính năng **Góp ý xây dựng** ở cuối trang chủ (`/#gop-y`) và trang riêng `/gop-y` gồm 3 trường:
+  - Tên (không bắt buộc)
+  - Số điện thoại (không bắt buộc)
+  - Nội dung góp ý (bắt buộc **nhiều hơn 15 ký tự**, có đếm ký tự trực tiếp)
+- Thêm API Route `POST /api/feedback` kiểm tra hợp lệ ở máy chủ, chống spam honeypot, chống chèn công thức bảng tính (formula injection) và gửi thẳng về Google Sheet **D-Tools - Góp ý xây dựng** qua biến môi trường `FEEDBACK_WEBHOOK_URL`.
+- Kèm sẵn mã Google Apps Script tại `scripts/google-apps-script-feedback.gs`.
+
 ## [1.1.0] - 2026-12-25
 
 ### Thêm mới

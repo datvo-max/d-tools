@@ -1,8 +1,8 @@
-# D-Tools (`v1.1.0`)
+# D-Tools (`v1.2.0`)
 
 Bộ công cụ web miễn phí với tông màu **xanh lá mạ**, hỗ trợ giao diện **Sáng / Tối / Theo hệ thống**, và ưu tiên quyền riêng tư: **100% thao tác PDF chạy trực tiếp trên trình duyệt** (không tải tệp lên máy chủ).
 
-## Tính năng hiện có (`v1.1.0`)
+## Tính năng hiện có (`v1.2.0`)
 
 ### Trang chủ
 - Giới thiệu hệ sinh thái các bộ công cụ (**PDF Tools** sẵn sàng, cùng lộ trình các bộ công cụ tiếp theo).
@@ -46,6 +46,16 @@ donate: {
   presets: [20000, 50000, 100000, 200000],
 }
 ```
+
+## Cấu hình Góp ý xây dựng → Google Sheet
+
+1. Mở Google Sheet đã tạo: **D-Tools - Góp ý xây dựng** (`1BOotv2w2Uqni4IEatb-zis2zkotqCufFUdJWZk43jps`).
+2. Vào **Tiện ích mở rộng (Extensions) → Apps Script**.
+3. Dán nội dung từ [`scripts/google-apps-script-feedback.gs`](scripts/google-apps-script-feedback.gs) vào và lưu lại.
+4. Nhấn **Triển khai (Deploy) → Tùy chọn triển khai mới → Ứng dụng web**:
+   - **Thực thi dưới tư cách:** Tôi (`williamdat10@gmail.com`)
+   - **Người có quyền truy cập:** Bất kỳ ai (Anyone)
+5. Sao chép URL Web App (`https://script.google.com/macros/s/.../exec`), vào **Vercel → Project Settings → Environment Variables**, thêm biến `FEEDBACK_WEBHOOK_URL` với URL đó rồi **Redeploy**.
 
 ## Chạy cục bộ
 

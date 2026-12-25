@@ -29,6 +29,9 @@ export function Footer() {
             <Link href="/qr" className="text-ink-muted transition-colors hover:text-accent-text">
               QR &amp; Tiện ích
             </Link>
+            <Link href="/gop-y" className="text-ink-muted transition-colors hover:text-accent-text">
+              Góp ý
+            </Link>
             <Link
               href="/#tac-gia"
               className="text-ink-muted transition-colors hover:text-accent-text"
