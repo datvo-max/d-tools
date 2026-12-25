@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-lime-50: #f7fee7;
+  --color-lime-100: #ecfccb;
+  --color-lime-200: #d9f99d;
+  --color-lime-300: #bef264;
+  --color-lime-400: #a3e635;
+  --color-lime-500: #84cc16;
+  --color-lime-600: #65a30d;
+  --color-lime-700: #4d7c0f;
+  --color-lime-800: #3f6212;
+  --color-lime-900: #365314;
+  --color-lime-950: #1a2e05;
+
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-elevated: var(--bg-surface-elevated);
+  --color-surface-muted: var(--bg-surface-muted);
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-secondary);
+  --color-ink-subtle: var(--text-tertiary);
+  --color-line: var(--border-default);
+  --color-line-strong: var(--border-strong);
+  --color-accent: var(--accent-solid);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-accent-contrast: var(--accent-contrast);
+}
+
+:root {
+  --bg-canvas: #f8faf5;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #ffffff;
+  --bg-surface-muted: #f0f4ea;
+
+  --text-primary: #141c10;
+  --text-secondary: #414e3a;
+  --text-tertiary: #66755d;
+
+  --border-default: #dde5d4;
+  --border-strong: #c5d3b5;
+
+  /* Xanh lá mạ — tươi sáng nhưng đạt độ tương phản cao trên nền sáng */
+  --accent-solid: #65a30d;
+  --accent-hover: #4d7c0f;
+  --accent-bright: #84cc16;
+  --accent-soft: #ecf8d4;
+  --accent-text: #3f6212;
+  --accent-contrast: #ffffff;
+}
+
+.dark {
+  --bg-canvas: #0b0f0a;
+  --bg-surface: #121810;
+  --bg-surface-elevated: #182115;
+  --bg-surface-muted: #1b2518;
+
+  --text-primary: #f2f6ee;
+  --text-secondary: #b9c5b1;
+  --text-tertiary: #8a9981;
+
+  --border-default: #253121;
+  --border-strong: #374a30;
+
+  /* Xanh lá mạ rực rỡ trên nền tối */
+  --accent-solid: #a3e635;
+  --accent-hover: #bef264;
+  --accent-bright: #84cc16;
+  --accent-soft: rgba(132, 204, 22, 0.14);
+  --accent-text: #bef264;
+  --accent-contrast: #132104;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: rgba(132, 204, 22, 0.32);
+    color: inherit;
+  }
+}
+
+/* Soft botanical grid background */
+.bg-lime-grid {
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(132, 204, 22, 0.16), transparent 45%),
+    radial-gradient(circle at 86% 10%, rgba(163, 230, 53, 0.12), transparent 40%),
+    linear-gradient(to right, color-mix(in srgb, var(--border-default) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border-default) 45%, transparent) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+.dark .bg-lime-grid {
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(132, 204, 22, 0.18), transparent 44%),
+    radial-gradient(circle at 86% 12%, rgba(163, 230, 53, 0.10), transparent 38%),
+    linear-gradient(to right, color-mix(in srgb, var(--border-default) 42%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border-default) 42%, transparent) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
