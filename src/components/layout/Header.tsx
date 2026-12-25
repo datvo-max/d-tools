@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { href: '/', label: 'Trang chủ' },
   { href: '/pdf', label: 'PDF Tools' },
   { href: '/qr', label: 'QR & Tiện ích' },
+  { href: '/van-ban', label: 'Văn bản NĐ 30' },
   { href: '/gop-y', label: 'Góp ý' },
   { href: '/#donate', label: 'Ủng hộ' },
 ];
@@ -42,9 +43,11 @@ export function Header() {
                   ? pathname.startsWith('/pdf')
                   : item.href === '/qr'
                     ? pathname.startsWith('/qr')
-                    : item.href === '/gop-y'
-                      ? pathname.startsWith('/gop-y')
-                      : false;
+                    : item.href === '/van-ban'
+                      ? pathname.startsWith('/van-ban')
+                      : item.href === '/gop-y'
+                        ? pathname.startsWith('/gop-y')
+                        : false;
 
             return (
               <Link

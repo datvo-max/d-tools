@@ -2,6 +2,15 @@
 
 Tất cả thay đổi đáng chú ý của **D-Tools** sẽ được ghi lại tại đây.
 
+## [1.3.0] - 2026-12-25
+
+### Thêm mới
+- Ra mắt công cụ **Chuẩn hóa văn bản theo Nghị định 30/2020/NĐ-CP** tại `/van-ban` (xử lý 100% trên trình duyệt):
+  - **Chuẩn hóa file Word (`.docx`) có sẵn**: ép khổ A4, lề chuẩn NĐ 30 (`20–25 / 20–25 / 30–35 / 15–20 mm`), font `Times New Roman` (Unicode), màu đen, căn đều/thụt đầu dòng chính văn (`1,0–1,27 cm`), giãn dòng (`1.15–1.5 lines`), cách đoạn `≥6pt`, đánh số trang giữa lề trên (ẩn trang 1) kèm **báo cáo kiểm tra Trước/Sau**.
+  - **Soạn mới theo mẫu chuẩn**: Công văn, Quyết định, Thông báo, Tờ trình kèm **xem trước trang A4 trực tiếp** và xuất file `.DOCX` thực thụ (`docx`).
+  - **Soát & chuẩn hóa văn bản thô**: dọn khoảng trắng thừa, sửa dấu câu/ngoặc, chuẩn hóa ngày tháng đúng quy định NĐ 30 (ngày `<10` và tháng `1, 2` thêm số `0`; tháng `3–9` không thêm số `0`), chuẩn hóa Quốc hiệu/Tiêu ngữ và gạch đầu dòng.
+  - Kèm **Bảng tra cứu nhanh thể thức Nghị định 30/2020/NĐ-CP**.
+
 ## [1.2.1] - 2026-12-25
 
 ### Cập nhật

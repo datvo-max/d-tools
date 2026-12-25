@@ -1,8 +1,8 @@
-# D-Tools (`v1.2.1`)
+# D-Tools (`v1.3.0`)
 
 Bộ công cụ web miễn phí với tông màu **xanh lá mạ**, hỗ trợ giao diện **Sáng / Tối / Theo hệ thống**, và ưu tiên quyền riêng tư: **100% thao tác PDF chạy trực tiếp trên trình duyệt** (không tải tệp lên máy chủ).
 
-## Tính năng hiện có (`v1.2.1`)
+## Tính năng hiện có (`v1.3.0`)
 
 ### Trang chủ
 - Giới thiệu hệ sinh thái các bộ công cụ (**PDF Tools** sẵn sàng, cùng lộ trình các bộ công cụ tiếp theo).
@@ -30,6 +30,11 @@ Bộ công cụ web miễn phí với tông màu **xanh lá mạ**, hỗ trợ g
 6. **Tạo mật khẩu mạnh** — Sinh bằng Web Crypto API, độ dài 8–64 ký tự, đo entropy.
 7. **Tạo UUID & Token** — UUID v4, Short ID, Hex token hàng loạt 1–50 mã.
 8. **Base64, URL & Slug tiếng Việt** — Mã hóa/giải mã UTF-8 và tạo slug SEO nhanh gọn.
+
+### Văn bản NĐ 30/2020 (`/van-ban`)
+- **Chuẩn hóa file `.DOCX` có sẵn** — Tự động ép khổ A4, lề chuẩn Nghị định 30/2020/NĐ-CP, font Times New Roman (Unicode), căn đều/lùi đầu dòng chính văn, đánh số trang giữa lề trên (ẩn trang 1) và báo cáo chi tiết Trước/Sau.
+- **Soạn mới theo mẫu chuẩn** — Công văn, Quyết định, Thông báo, Tờ trình kèm xem trước trang A4 trực tiếp và tải file Word `.DOCX`.
+- **Soát & chuẩn hóa văn bản thuần** — Tự sửa dấu cách thừa, dấu câu, ngày tháng đúng quy tắc NĐ 30 (ngày `<10` & tháng `1, 2` thêm số `0`; tháng `3–9` không thêm), Quốc hiệu/Tiêu ngữ và kèm bảng tra cứu nhanh Phụ lục I.
 
 ## Tùy chỉnh thông tin cá nhân & VietQR Donate
 

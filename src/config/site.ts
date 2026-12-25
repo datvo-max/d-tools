@@ -44,7 +44,7 @@ export const siteConfig = {
   tagline: 'Bộ công cụ web miễn phí, xử lý trực tiếp trên trình duyệt',
   description:
     'Tập hợp các tiện ích nhanh gọn cho PDF và công việc hằng ngày. Mọi tệp đều được xử lý ngay trên thiết bị của bạn — không tải lên máy chủ, đảm bảo riêng tư tuyệt đối.',
-  version: '1.2.1',
+  version: '1.3.0',
   repoUrl: 'https://github.com/datvo-max/d-tools',
   author: {
     /** Tên hiển thị — chỉnh sửa trực tiếp tại đây */
@@ -114,14 +114,14 @@ export const siteConfig = {
       icon: 'image',
     },
     {
-      id: 'text',
-      name: 'Text & Dev Tools',
+      id: 'van-ban',
+      name: 'Văn bản NĐ 30/2020',
       description:
-        'Format JSON, chuyển đổi bảng mã tiếng Việt, đếm ký tự, tạo mật khẩu ngẫu nhiên và so sánh văn bản.',
-      href: '#',
-      status: 'coming-soon',
-      badge: 'Sắp ra mắt',
-      highlights: ['JSON Format', 'So sánh text', 'Tạo mật khẩu'],
+        'Chuẩn hóa file Word (.docx), soạn mới Công văn/Quyết định/Thông báo/Tờ trình kèm xem trước A4 và soát lỗi chính tả ngày tháng theo Nghị định 30/2020/NĐ-CP.',
+      href: '/van-ban',
+      status: 'active',
+      badge: 'Mới · Sẵn sàng',
+      highlights: ['Chuẩn hóa .DOCX', 'Soạn mẫu A4', 'Soát ngày tháng', 'Tra cứu NĐ 30'],
       icon: 'type',
     },
     {

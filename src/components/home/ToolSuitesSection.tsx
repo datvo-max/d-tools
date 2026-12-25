@@ -27,9 +27,9 @@ export function ToolSuitesSection() {
           </p>
           <h2 className="text-3xl font-bold tracking-tight text-ink">Các bộ công cụ</h2>
           <p className="mt-2 max-w-2xl text-sm text-ink-muted sm:text-base">
-            Khám phá bộ <strong>PDF Tools</strong> (10 tính năng) và <strong>QR &amp; Tiện ích</strong>{' '}
-            (8 tính năng) đã sẵn sàng. Các bộ công cụ tiếp theo sẽ được bổ sung dần trong những
-            phiên bản sau của D-Tools.
+            Khám phá 3 bộ công cụ đã sẵn sàng: <strong>PDF Tools</strong> (10 tính năng),{' '}
+            <strong>QR &amp; Tiện ích</strong> (8 tính năng) và{' '}
+            <strong>Văn bản NĐ 30/2020</strong>.
           </p>
         </div>
         <Link
