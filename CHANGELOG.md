@@ -2,6 +2,15 @@
 
 Tất cả thay đổi đáng chú ý của **D-Tools** sẽ được ghi lại tại đây.
 
+## [1.4.0] - 2026-12-25
+
+### Thêm mới & Cải thiện
+- **Căn chuẩn đường gạch ngang dưới tên đơn vị và Tiêu ngữ** trong cả xem trước A4 lẫn file `.DOCX` xuất ra (đo chính xác chiều rộng chữ Times New Roman bằng Canvas/DXA):
+  - Dưới **Tiêu ngữ** (`Độc lập - Tự do - Hạnh phúc`) & **`ĐẢNG CỘNG SẢN VIỆT NAM`**: nét liền dài **100% độ dài dòng chữ**.
+  - Dưới **Tên cơ quan ban hành** (Hành chính) & **Trích yếu**: nét liền dài **42% (1/3–1/2) độ dài dòng chữ**.
+- **Bổ sung hệ thống mẫu Văn bản của Đảng** theo **Quy định 399-QĐ/TW** & **Hướng dẫn 05-HD/VPTW** (5 mẫu: *Công văn*, *Nghị quyết*, *Quyết định*, *Thông báo*, *Kế hoạch*), gồm tiêu đề `ĐẢNG CỘNG SẢN VIỆT NAM` (15pt), dấu sao `*`, số ký hiệu `Số ...-.../...`, trích yếu công văn nghiêng 12pt và `Nơi nhận:` 14pt gạch chân (danh sách 12pt).
+- **Lưu tự động & quản lý bản nháp bằng IndexedDB** (`d-tools-van-ban`): lưu riêng từng mẫu văn bản, thông số lề/font, nội dung soát chữ thuần, kèm nút **Lưu bản nháp** / **Bản nháp đã lưu** để mở lại và tái sử dụng bất kỳ lúc nào.
+
 ## [1.3.2] - 2026-12-25
 
 ### Cập nhật

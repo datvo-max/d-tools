@@ -1,26 +1,49 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { Calendar, Download, Loader2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  BookmarkPlus,
+  Calendar,
+  Database,
+  Download,
+  FolderOpen,
+  Loader2,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react';
 import { Nd30A4Preview } from './Nd30A4Preview';
 import { Nd30SettingsPanel } from './Nd30SettingsPanel';
 import { downloadBlob } from '@/lib/pdf/common';
 import { buildNd30DocxBlob } from '@/lib/nd30/docx-builder';
 import {
-  createSampleDraft,
+  DOC_SYSTEM_INFO,
   DOC_TYPE_LABELS,
+  type Nd30DocSystem,
   type Nd30DocType,
   type Nd30DocumentDraft,
   type Nd30PageSettings,
 } from '@/lib/nd30/specs';
+import {
+  deleteSnapshot,
+  listSavedSnapshots,
+  saveSnapshot,
+  type SavedDocumentSnapshot,
+} from '@/lib/nd30/storage';
 import { cn } from '@/lib/utils';
 
 interface Nd30BuilderTabProps {
+  docSystem: Nd30DocSystem;
+  docType: Nd30DocType;
+  draft: Nd30DocumentDraft;
   settings: Nd30PageSettings;
+  savedStatus: 'idle' | 'saving' | 'saved';
+  onSystemChange: (system: Nd30DocSystem) => void;
+  onDocTypeChange: (type: Nd30DocType) => void;
+  onDraftChange: (next: Nd30DocumentDraft) => void;
+  onResetCurrentTemplate: () => void;
   onSettingsChange: (next: Nd30PageSettings) => void;
+  onLoadSnapshot: (snap: SavedDocumentSnapshot) => void;
 }
-
-const DOC_TYPES: Nd30DocType[] = ['cong-van', 'quyet-dinh', 'thong-bao', 'to-trinh'];
 
 function isoToDmy(iso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
@@ -37,24 +60,43 @@ function dmyToIso(dmy: string): string | null {
   return `${String(y).padStart(4, '0')}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
-export function Nd30BuilderTab({ settings, onSettingsChange }: Nd30BuilderTabProps) {
-  const [draft, setDraft] = useState<Nd30DocumentDraft>(() => createSampleDraft('cong-van'));
+export function Nd30BuilderTab({
+  docSystem,
+  docType,
+  draft,
+  settings,
+  savedStatus,
+  onSystemChange,
+  onDocTypeChange,
+  onDraftChange,
+  onResetCurrentTemplate,
+  onSettingsChange,
+  onLoadSnapshot,
+}: Nd30BuilderTabProps) {
   const [dateInput, setDateInput] = useState<string>(() => isoToDmy(draft.date));
   const [busy, setBusy] = useState(false);
+  const [snapshots, setSnapshots] = useState<SavedDocumentSnapshot[]>([]);
+  const [showSavedList, setShowSavedList] = useState(false);
+  const [snapshotName, setSnapshotName] = useState('');
+  const [justSavedSnap, setJustSavedSnap] = useState(false);
   const pickerRef = useRef<HTMLInputElement | null>(null);
 
-  function switchDocType(nextType: Nd30DocType) {
-    const next = createSampleDraft(nextType);
-    setDraft(next);
-    setDateInput(isoToDmy(next.date));
+  useEffect(() => {
+    setDateInput(isoToDmy(draft.date));
+  }, [draft.date]);
+
+  useEffect(() => {
+    void listSavedSnapshots().then(setSnapshots);
+  }, []);
+
+  function update<K extends keyof Nd30DocumentDraft>(key: K, value: Nd30DocumentDraft[K]) {
+    onDraftChange({ ...draft, [key]: value });
   }
 
   function handleDateTextChange(raw: string) {
     setDateInput(raw);
     const iso = dmyToIso(raw);
-    if (iso) {
-      update('date', iso);
-    }
+    if (iso) update('date', iso);
   }
 
   function handlePickerChange(iso: string) {
@@ -63,47 +105,207 @@ export function Nd30BuilderTab({ settings, onSettingsChange }: Nd30BuilderTabPro
     setDateInput(isoToDmy(iso));
   }
 
-  function update<K extends keyof Nd30DocumentDraft>(key: K, value: Nd30DocumentDraft[K]) {
-    setDraft((prev) => ({ ...prev, [key]: value }));
-  }
-
   async function handleExport() {
     setBusy(true);
     try {
       const blob = await buildNd30DocxBlob(draft, settings);
-      const slug = draft.docType;
-      downloadBlob(blob, `${slug}-chuan-ND30.docx`);
+      const prefix = docSystem === 'dang' ? 'dang-' : '';
+      downloadBlob(blob, `${prefix}${draft.docType}-chuan.docx`);
     } finally {
       setBusy(false);
     }
   }
 
+  async function handleSaveSnapshot() {
+    const autoLabel =
+      snapshotName.trim() ||
+      `${DOC_TYPE_LABELS[draft.docType].label} ${draft.docNumber.trim() || ''} — ${draft.subject.trim().slice(0, 42) || 'Bản nháp'}`.trim();
+
+    const snap: SavedDocumentSnapshot = {
+      id: `snap-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      label: autoLabel,
+      docSystem,
+      docType,
+      draft,
+      settings,
+      savedAt: Date.now(),
+    };
+    const ok = await saveSnapshot(snap);
+    if (ok) {
+      setSnapshotName('');
+      setJustSavedSnap(true);
+      window.setTimeout(() => setJustSavedSnap(false), 1800);
+      const next = await listSavedSnapshots();
+      setSnapshots(next);
+      setShowSavedList(true);
+    }
+  }
+
+  async function handleDeleteSnapshot(id: string) {
+    await deleteSnapshot(id);
+    const next = await listSavedSnapshots();
+    setSnapshots(next);
+  }
+
+  const systemInfo = DOC_SYSTEM_INFO[docSystem];
+  const isParty = docSystem === 'dang';
+  const showRecipients = docType === 'cong-van' || docType === 'to-trinh';
+
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-xs font-semibold text-ink-muted">Chọn mẫu văn bản:</span>
-        {DOC_TYPES.map((type) => (
+      {/* System switcher: Hành chính vs Văn bản của Đảng */}
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="inline-flex rounded-full border border-line-strong bg-surface p-1">
+          {(['hanh-chinh', 'dang'] as const).map((sys) => {
+            const active = docSystem === sys;
+            return (
+              <button
+                key={sys}
+                type="button"
+                onClick={() => onSystemChange(sys)}
+                className={cn(
+                  'rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer sm:text-sm',
+                  active
+                    ? 'bg-accent text-accent-contrast shadow-xs'
+                    : 'text-ink-muted hover:text-ink'
+                )}
+              >
+                {DOC_SYSTEM_INFO[sys].label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-ink-muted">
+            <Database className="h-3.5 w-3.5 text-accent" />
+            {savedStatus === 'saving'
+              ? 'Đang lưu...'
+              : 'Tự lưu trên trình duyệt (IndexedDB)'}
+          </span>
           <button
-            key={type}
             type="button"
-            onClick={() => switchDocType(type)}
-            className={cn(
-              'rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
-              draft.docType === type
-                ? 'border-accent bg-accent text-accent-contrast'
-                : 'border-line bg-surface text-ink-muted hover:border-accent/60 hover:text-ink'
-            )}
+            onClick={() => setShowSavedList((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1 font-semibold text-ink hover:border-accent hover:text-accent-text cursor-pointer"
           >
-            {DOC_TYPE_LABELS[type].label}
+            <FolderOpen className="h-3.5 w-3.5" />
+            Bản nháp ({snapshots.length})
           </button>
-        ))}
+        </div>
       </div>
+
+      {/* Basis note + Doc type buttons */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-xs font-semibold text-ink-muted">Mẫu văn bản:</span>
+          {systemInfo.docTypes.map((type) => (
+            <button
+              key={`${docSystem}-${type}`}
+              type="button"
+              onClick={() => onDocTypeChange(type)}
+              className={cn(
+                'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
+                docType === type
+                  ? 'border-accent bg-accent-soft text-accent-text ring-1 ring-accent/40'
+                  : 'border-line bg-surface text-ink-muted hover:border-accent/60 hover:text-ink'
+              )}
+            >
+              {DOC_TYPE_LABELS[type].label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] text-ink-subtle">
+            Căn cứ: <strong className="font-medium text-ink-muted">{systemInfo.legalBasis}</strong>
+          </span>
+          <button
+            type="button"
+            onClick={onResetCurrentTemplate}
+            title="Khôi phục nội dung mẫu gốc"
+            className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-subtle hover:border-line-strong hover:text-ink cursor-pointer"
+          >
+            <RotateCcw className="h-3 w-3" />
+            Mẫu gốc
+          </button>
+        </div>
+      </div>
+
+      {/* Saved drafts library (IndexedDB) */}
+      {showSavedList ? (
+        <div className="space-y-3 rounded-3xl border border-line-strong bg-surface p-4 sm:p-5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <input
+              type="text"
+              value={snapshotName}
+              onChange={(e) => setSnapshotName(e.target.value)}
+              placeholder="Đặt tên bản nháp (để trống sẽ tự lấy theo Số hiệu / Trích yếu)..."
+              className="flex-1 rounded-xl border border-line-strong bg-canvas px-3.5 py-2 text-xs text-ink outline-none focus:border-accent"
+            />
+            <button
+              type="button"
+              onClick={() => void handleSaveSnapshot()}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-accent-contrast hover:bg-accent-hover cursor-pointer"
+            >
+              <BookmarkPlus className="h-3.5 w-3.5" />
+              {justSavedSnap ? 'Đã lưu bản nháp!' : 'Lưu bản nháp hiện tại'}
+            </button>
+          </div>
+
+          {snapshots.length === 0 ? (
+            <p className="py-2 text-xs text-ink-subtle">
+              Chưa có bản nháp nào được lưu. Nhấn <strong>&ldquo;Lưu bản nháp hiện tại&rdquo;</strong>{' '}
+              để lưu lại và tái sử dụng sau (dữ liệu nằm ngay trên trình duyệt của bạn).
+            </p>
+          ) : (
+            <ul className="max-h-56 space-y-2 overflow-y-auto pr-1">
+              {snapshots.map((snap) => (
+                <li
+                  key={snap.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-canvas px-3.5 py-2.5 text-xs"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold text-ink">{snap.label}</p>
+                    <p className="text-[11px] text-ink-subtle">
+                      {DOC_SYSTEM_INFO[snap.docSystem].shortLabel} ·{' '}
+                      {DOC_TYPE_LABELS[snap.docType].label} ·{' '}
+                      {new Date(snap.savedAt).toLocaleString('vi-VN')}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onLoadSnapshot(snap);
+                        setShowSavedList(false);
+                      }}
+                      className="rounded-full border border-accent/50 bg-accent-soft px-3 py-1 font-semibold text-accent-text hover:bg-accent hover:text-accent-contrast cursor-pointer"
+                    >
+                      Mở lại
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteSnapshot(snap.id)}
+                      aria-label="Xóa bản nháp"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-line bg-surface text-ink-subtle hover:border-red-400 hover:text-red-500 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
 
       <div className="grid gap-6 rounded-3xl border border-line bg-surface p-5 sm:p-6 xl:grid-cols-12">
         <div className="space-y-4 xl:col-span-6">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1">
-              <span className="text-xs font-medium text-ink-muted">Cơ quan chủ quản</span>
+              <span className="text-xs font-medium text-ink-muted">
+                {isParty ? 'Cấp ủy / Cơ quan cấp trên' : 'Cơ quan chủ quản'}
+              </span>
               <input
                 type="text"
                 value={draft.parentOrg}
@@ -124,12 +326,13 @@ export function Nd30BuilderTab({ settings, onSettingsChange }: Nd30BuilderTabPro
             </label>
 
             <label className="space-y-1">
-              <span className="text-xs font-medium text-ink-muted">Số, ký hiệu</span>
+              <span className="text-xs font-medium text-ink-muted">
+                Số, ký hiệu {isParty ? '(VD: 337-CV/VPTU)' : '(VD: 86/PNV-VT)'}
+              </span>
               <input
                 type="text"
                 value={draft.docNumber}
                 onChange={(e) => update('docNumber', e.target.value)}
-                placeholder="VD: 86/PNV-VT"
                 className="w-full rounded-xl border border-line-strong bg-canvas px-3 py-2 font-mono text-xs text-ink outline-none focus:border-accent"
               />
             </label>
@@ -191,7 +394,8 @@ export function Nd30BuilderTab({ settings, onSettingsChange }: Nd30BuilderTabPro
 
           <label className="block space-y-1">
             <span className="text-xs font-medium text-ink-muted">
-              Trích yếu nội dung ({draft.docType === 'cong-van' ? 'V/v...' : 'Về việc...'})
+              Trích yếu nội dung (
+              {docType === 'cong-van' ? (isParty ? 'về việc...' : 'V/v...') : 'Về việc...'})
             </span>
             <input
               type="text"
@@ -201,7 +405,7 @@ export function Nd30BuilderTab({ settings, onSettingsChange }: Nd30BuilderTabPro
             />
           </label>
 
-          {draft.docType === 'cong-van' || draft.docType === 'to-trinh' ? (
+          {showRecipients ? (
             <label className="block space-y-1">
               <span className="text-xs font-medium text-ink-muted">
                 Kính gửi (mỗi dòng 1 cơ quan/đơn vị)
@@ -243,7 +447,7 @@ export function Nd30BuilderTab({ settings, onSettingsChange }: Nd30BuilderTabPro
             <div className="space-y-2.5">
               <label className="block space-y-1">
                 <span className="text-xs font-medium text-ink-muted">
-                  Quyền hạn ký (VD: KT. GIÁM ĐỐC)
+                  Quyền hạn ký {isParty ? '(VD: T/M BAN THƯỜNG VỤ)' : '(VD: KT. GIÁM ĐỐC)'}
                 </span>
                 <input
                   type="text"
@@ -278,24 +482,35 @@ export function Nd30BuilderTab({ settings, onSettingsChange }: Nd30BuilderTabPro
 
           <Nd30SettingsPanel settings={settings} onChange={onSettingsChange} />
 
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void handleExport()}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-contrast shadow-xs hover:bg-accent-hover disabled:opacity-50 cursor-pointer"
-          >
-            {busy ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Đang xuất tệp Word...
-              </>
-            ) : (
-              <>
-                <Download className="h-4 w-4" />
-                Tải file Word (.DOCX)
-              </>
-            )}
-          </button>
+          <div className="flex flex-col gap-2.5 sm:flex-row">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void handleExport()}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-contrast shadow-xs hover:bg-accent-hover disabled:opacity-50 cursor-pointer"
+            >
+              {busy ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Đang xuất tệp Word...
+                </>
+              ) : (
+                <>
+                  <Download className="h-4 w-4" />
+                  Tải file Word (.DOCX)
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleSaveSnapshot()}
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-line-strong bg-canvas px-5 py-3 text-sm font-semibold text-ink hover:border-accent hover:text-accent-text cursor-pointer"
+            >
+              <BookmarkPlus className="h-4 w-4" />
+              {justSavedSnap ? 'Đã lưu!' : 'Lưu nháp'}
+            </button>
+          </div>
         </div>
 
         <div className="xl:col-span-6">

@@ -11,6 +11,7 @@ import {
   TableCell,
   TableRow,
   TextRun,
+  UnderlineType,
   WidthType,
 } from 'docx';
 import {
@@ -39,29 +40,76 @@ const CELL_NO_BORDERS = {
   right: NO_BORDER,
 } as const;
 
-function buildRuleLine(widthPercent = 40): Paragraph {
-  return new Paragraph({
+/**
+ * Measure exact rendered Times New Roman width in twips (1pt = 20 twips).
+ * Uses real HTML5 canvas metrics in the browser and falls back to calibrated
+ * Times New Roman averages in non-DOM environments.
+ */
+export function measureTimesNewRomanWidthTwip(
+  text: string,
+  fontSizePt: number,
+  bold = false
+): number {
+  const sample = text.trim();
+  if (!sample) return 0;
+
+  if (typeof document !== 'undefined') {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.font = `${bold ? 'bold ' : ''}${fontSizePt}pt "Times New Roman", Times, serif`;
+      const px = ctx.measureText(sample).width;
+      // CSS 96px = 1 inch = 1440 twips
+      return Math.round(px * (1440 / 96));
+    }
+  }
+
+  // Fallback calibrated estimate for Vietnamese Times New Roman
+  const isAllCaps = sample === sample.toUpperCase() && /[A-ZÀ-Ỹ]/.test(sample);
+  const avgEm = (isAllCaps ? 0.62 : 0.48) * (bold ? 1.06 : 1);
+  return Math.round(sample.length * fontSizePt * avgEm * 20);
+}
+
+/**
+ * Render a razor-sharp centered horizontal solid line of an EXACT DXA width (twips).
+ * Using a 1-cell centered table avoids Word's underline hitting descenders (g, p, đ)
+ * and guarantees consistent rule width across Word, LibreOffice, and Google Docs.
+ */
+function buildExactRuleTable(widthTwip: number, maxWidthTwip?: number): Table {
+  const clamped = Math.max(
+    280,
+    maxWidthTwip ? Math.min(widthTwip, maxWidthTwip) : widthTwip
+  );
+  return new Table({
     alignment: AlignmentType.CENTER,
-    spacing: { before: 20, after: 80, line: 120, lineRule: LineRuleType.EXACT },
-    children: [
-      new TextRun({
-        text: '\u00a0',
-        font: FONT,
-        size: 6,
+    width: { size: clamped, type: WidthType.DXA },
+    borders: NO_BORDERS,
+    rows: [
+      new TableRow({
+        children: [
+          new TableCell({
+            width: { size: clamped, type: WidthType.DXA },
+            margins: { top: 0, bottom: 0, left: 0, right: 0 },
+            borders: {
+              top: {
+                style: BorderStyle.SINGLE,
+                size: 6, // 0.75 pt crisp solid line
+                color: '000000',
+              },
+              bottom: NO_BORDER,
+              left: NO_BORDER,
+              right: NO_BORDER,
+            },
+            children: [
+              new Paragraph({
+                spacing: { before: 0, after: 40, line: 20, lineRule: LineRuleType.EXACT },
+                children: [new TextRun({ text: '', font: FONT, size: 2 })],
+              }),
+            ],
+          }),
+        ],
       }),
     ],
-    border: {
-      top: {
-        style: BorderStyle.SINGLE,
-        size: 6,
-        space: 1,
-        color: '000000',
-      },
-    },
-    indent: {
-      left: Math.round(((100 - widthPercent) / 2) * 35),
-      right: Math.round(((100 - widthPercent) / 2) * 35),
-    },
   });
 }
 
@@ -88,13 +136,26 @@ export async function buildNd30DocxBlob(
   draft: Nd30DocumentDraft,
   settings: Nd30PageSettings
 ): Promise<Blob> {
+  const isParty = draft.docSystem === 'dang';
   const docMeta = DOC_TYPE_LABELS[draft.docType];
   const bodySize = settings.bodyFontSizePt * 2;
   const lineTwip = Math.round(settings.lineSpacing * 240);
   const indentTwip = cmToTwip(settings.firstLineIndentCm);
   const afterTwip = settings.spacingAfterPt * 20;
 
-  const leftHeaderChildren: Paragraph[] = [];
+  // Compute usable A4 content width for clamping rule tables safely inside columns
+  const usableWidthTwip = 11906 - mmToTwip(settings.leftMm) - mmToTwip(settings.rightMm);
+  const leftColWidthTwip = Math.round(usableWidthTwip * (isParty ? 0.44 : 0.42));
+  const rightColWidthTwip = usableWidthTwip - leftColWidthTwip;
+
+  const issuingOrgText = (draft.issuingOrg.trim() || 'TÊN CƠ QUAN BAN HÀNH').toUpperCase();
+  const orgFontPt = isParty ? 14 : 12;
+  const parentFontPt = isParty ? 14 : 12;
+  const issuingRuleTwip = Math.round(
+    measureTimesNewRomanWidthTwip(issuingOrgText, orgFontPt, true) * 0.42
+  );
+
+  const leftHeaderChildren: Array<Paragraph | Table> = [];
   if (draft.parentOrg.trim()) {
     leftHeaderChildren.push(
       new Paragraph({
@@ -104,36 +165,67 @@ export async function buildNd30DocxBlob(
           new TextRun({
             text: draft.parentOrg.trim().toUpperCase(),
             font: FONT,
-            size: 24, // 12pt
+            size: parentFontPt * 2,
             color: '000000',
           }),
         ],
       })
     );
   }
+
   leftHeaderChildren.push(
     new Paragraph({
       alignment: AlignmentType.CENTER,
-      spacing: { before: 0, after: 0 },
+      spacing: { before: 0, after: 20 },
       children: [
         new TextRun({
-          text: (draft.issuingOrg.trim() || 'TÊN CƠ QUAN BAN HÀNH').toUpperCase(),
+          text: issuingOrgText,
           font: FONT,
-          size: 24, // 12pt
+          size: orgFontPt * 2,
           bold: true,
           color: '000000',
         }),
       ],
-    }),
-    buildRuleLine(42),
+    })
+  );
+
+  if (isParty) {
+    // Văn bản của Đảng: dấu sao (*) đặt cân đối dưới tên cơ quan ban hành
+    leftHeaderChildren.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 0, after: 20, line: 200, lineRule: LineRuleType.AUTO },
+        children: [
+          new TextRun({
+            text: '*',
+            font: FONT,
+            size: 28, // 14pt
+            color: '000000',
+          }),
+        ],
+      })
+    );
+  } else {
+    // 30/2020/NĐ-CP: đường kẻ ngang nét liền dài từ 1/3 đến 1/2 độ dài tên cơ quan
+    leftHeaderChildren.push(
+      buildExactRuleTable(issuingRuleTwip, leftColWidthTwip - 240)
+    );
+  }
+
+  const rawDocNo = draft.docNumber.trim() || (isParty ? '...-.../...' : '.../...');
+  const numberDisplay = isParty
+    ? `Số ${rawDocNo.replace(/^Số:?\s*/i, '')}`
+    : `Số: ${rawDocNo.replace(/^Số:?\s*/i, '')}`;
+
+  leftHeaderChildren.push(
     new Paragraph({
       alignment: AlignmentType.CENTER,
-      spacing: { before: 60, after: 40 },
+      spacing: { before: 40, after: 40 },
       children: [
         new TextRun({
-          text: `Số: ${draft.docNumber.trim() || '.../...'}`,
+          text: numberDisplay,
           font: FONT,
-          size: 26, // 13pt
+          size: isParty ? 28 : 26, // Đảng 14pt, HC 13pt
           color: '000000',
         }),
       ],
@@ -142,15 +234,24 @@ export async function buildNd30DocxBlob(
 
   if (draft.docType === 'cong-van' && draft.subject.trim()) {
     const subj = draft.subject.trim();
+    const label = isParty
+      ? /^(về việc|v\/v)/i.test(subj)
+        ? subj
+        : `về việc ${subj}`
+      : /^v\/v/i.test(subj)
+        ? subj
+        : `V/v ${subj}`;
+
     leftHeaderChildren.push(
       new Paragraph({
         alignment: AlignmentType.CENTER,
         spacing: { before: 20, after: 0 },
         children: [
           new TextRun({
-            text: /^v\/v/i.test(subj) ? subj : `V/v ${subj}`,
+            text: label,
             font: FONT,
-            size: 24, // 12pt
+            size: 24, // 12pt (Đảng: nghiêng, HC: đứng)
+            italics: isParty,
             color: '000000',
           }),
         ],
@@ -158,63 +259,101 @@ export async function buildNd30DocxBlob(
     );
   }
 
-  const rightHeaderChildren: Paragraph[] = [
-    new Paragraph({
-      alignment: AlignmentType.CENTER,
-      spacing: { before: 0, after: 20 },
-      children: [
-        new TextRun({
-          text: 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',
-          font: FONT,
-          size: 24, // 12pt
-          bold: true,
-          color: '000000',
-        }),
-      ],
-    }),
-    new Paragraph({
-      alignment: AlignmentType.CENTER,
-      spacing: { before: 0, after: 0 },
-      children: [
-        new TextRun({
-          text: 'Độc lập - Tự do - Hạnh phúc',
-          font: FONT,
-          size: 26, // 13pt
-          bold: true,
-          color: '000000',
-        }),
-      ],
-    }),
-    buildRuleLine(64),
-    new Paragraph({
-      alignment: AlignmentType.CENTER,
-      spacing: { before: 60, after: 0 },
-      children: [
-        new TextRun({
-          text: formatNd30Date(draft.place, draft.date),
-          font: FONT,
-          size: 26, // 13pt
-          italics: true,
-          color: '000000',
-        }),
-      ],
-    }),
-  ];
+  const rightHeaderChildren: Array<Paragraph | Table> = [];
+  if (isParty) {
+    const partyTitle = 'ĐẢNG CỘNG SẢN VIỆT NAM';
+    const partyTitleRuleTwip = measureTimesNewRomanWidthTwip(partyTitle, 15, true);
+    rightHeaderChildren.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 0, after: 20 },
+        children: [
+          new TextRun({
+            text: partyTitle,
+            font: FONT,
+            size: 30, // 15pt bold uppercase
+            bold: true,
+            color: '000000',
+          }),
+        ],
+      }),
+      buildExactRuleTable(partyTitleRuleTwip, rightColWidthTwip - 240),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 80, after: 0 },
+        children: [
+          new TextRun({
+            text: formatNd30Date(draft.place, draft.date),
+            font: FONT,
+            size: 28, // 14pt italic
+            italics: true,
+            color: '000000',
+          }),
+        ],
+      })
+    );
+  } else {
+    const motto = 'Độc lập - Tự do - Hạnh phúc';
+    const mottoRuleTwip = measureTimesNewRomanWidthTwip(motto, 13, true);
+    rightHeaderChildren.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 0, after: 20 },
+        children: [
+          new TextRun({
+            text: 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',
+            font: FONT,
+            size: 24, // 12pt bold uppercase
+            bold: true,
+            color: '000000',
+          }),
+        ],
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 0, after: 20 },
+        children: [
+          new TextRun({
+            text: motto,
+            font: FONT,
+            size: 26, // 13pt bold
+            bold: true,
+            color: '000000',
+          }),
+        ],
+      }),
+      // 30/2020/NĐ-CP: đường kẻ ngang liền dài BẰNG 100% dòng Tiêu ngữ
+      buildExactRuleTable(mottoRuleTwip, rightColWidthTwip - 240),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 60, after: 0 },
+        children: [
+          new TextRun({
+            text: formatNd30Date(draft.place, draft.date),
+            font: FONT,
+            size: 26, // 13pt italic
+            italics: true,
+            color: '000000',
+          }),
+        ],
+      })
+    );
+  }
 
   const headerTable = new Table({
-    width: { size: 100, type: WidthType.PERCENTAGE },
+    width: { size: usableWidthTwip, type: WidthType.DXA },
     borders: NO_BORDERS,
     rows: [
       new TableRow({
         children: [
           new TableCell({
-            width: { size: 42, type: WidthType.PERCENTAGE },
+            width: { size: leftColWidthTwip, type: WidthType.DXA },
             borders: CELL_NO_BORDERS,
             margins: { top: 0, bottom: 0, left: 0, right: 120 },
             children: leftHeaderChildren,
           }),
           new TableCell({
-            width: { size: 58, type: WidthType.PERCENTAGE },
+            width: { size: rightColWidthTwip, type: WidthType.DXA },
             borders: CELL_NO_BORDERS,
             margins: { top: 0, bottom: 0, left: 120, right: 0 },
             children: rightHeaderChildren,
@@ -235,7 +374,7 @@ export async function buildNd30DocxBlob(
           new TextRun({
             text: docMeta.heading,
             font: FONT,
-            size: 28, // 14pt bold uppercase
+            size: isParty ? 30 : 28, // Đảng 15pt, HC 14pt
             bold: true,
             color: '000000',
           }),
@@ -243,13 +382,17 @@ export async function buildNd30DocxBlob(
       })
     );
     if (draft.subject.trim()) {
+      const subj = draft.subject.trim();
+      const subjRuleTwip = Math.round(
+        measureTimesNewRomanWidthTwip(subj, settings.bodyFontSizePt, true) * 0.42
+      );
       bodyBlocks.push(
         new Paragraph({
           alignment: AlignmentType.CENTER,
           spacing: { before: 0, after: 40 },
           children: [
             new TextRun({
-              text: draft.subject.trim(),
+              text: subj,
               font: FONT,
               size: bodySize,
               bold: true,
@@ -257,7 +400,8 @@ export async function buildNd30DocxBlob(
             }),
           ],
         }),
-        buildRuleLine(28)
+        buildExactRuleTable(subjRuleTwip, Math.round(usableWidthTwip * 0.55)),
+        new Paragraph({ spacing: { before: 80, after: 0 }, children: [] })
       );
     }
   } else {
@@ -280,6 +424,7 @@ export async function buildNd30DocxBlob(
             text: `Kính gửi: ${recipients[0].replace(/^-\s*/, '')}.`,
             font: FONT,
             size: bodySize,
+            italics: isParty,
             color: '000000',
           }),
         ],
@@ -296,6 +441,7 @@ export async function buildNd30DocxBlob(
             text: 'Kính gửi:',
             font: FONT,
             size: bodySize,
+            italics: isParty,
             color: '000000',
           }),
         ],
@@ -308,7 +454,12 @@ export async function buildNd30DocxBlob(
         new Paragraph({
           alignment: AlignmentType.LEFT,
           indent: { left: cmToTwip(4.2) },
-          spacing: { before: 0, after: idx === recipients.length - 1 ? 180 : 40, line: lineTwip, lineRule: LineRuleType.AUTO },
+          spacing: {
+            before: 0,
+            after: idx === recipients.length - 1 ? 180 : 40,
+            line: lineTwip,
+            lineRule: LineRuleType.AUTO,
+          },
           children: [
             new TextRun({
               text: `- ${cleaned}${suffix}`,
@@ -330,12 +481,31 @@ export async function buildNd30DocxBlob(
     .filter(Boolean);
 
   for (const para of contentParagraphs) {
-    const isDecisionHeading = /^QUYẾT ĐỊNH:$/.test(para);
-    if (isDecisionHeading) {
+    if (/^(QUYẾT ĐỊNH:|QUYẾT NGHỊ:|BAN THƯỜNG VỤ .* QUYẾT ĐỊNH:)$/i.test(para)) {
       bodyBlocks.push(
         new Paragraph({
           alignment: AlignmentType.CENTER,
           spacing: { before: 120, after: 120, line: lineTwip, lineRule: LineRuleType.AUTO },
+          children: [
+            new TextRun({
+              text: para,
+              font: FONT,
+              size: bodySize,
+              bold: true,
+              color: '000000',
+            }),
+          ],
+        })
+      );
+      continue;
+    }
+
+    if (/^(I|II|III|IV|V|VI)\.\s+/.test(para)) {
+      bodyBlocks.push(
+        new Paragraph({
+          alignment: AlignmentType.LEFT,
+          indent: { firstLine: indentTwip },
+          spacing: { before: 80, after: afterTwip, line: lineTwip, lineRule: LineRuleType.AUTO },
           children: [
             new TextRun({
               text: para,
@@ -394,7 +564,7 @@ export async function buildNd30DocxBlob(
     );
   }
 
-  // Signature + Nơi nhận footer block
+  // Footer: Nơi nhận + Signer
   const ccLines = draft.ccList
     .split('\n')
     .map((l) => l.trim())
@@ -407,9 +577,11 @@ export async function buildNd30DocxBlob(
         new TextRun({
           text: 'Nơi nhận:',
           font: FONT,
-          size: 24, // 12pt bold italic
-          bold: true,
-          italics: true,
+          // Đảng: 14pt đứng gạch chân; Hành chính: 12pt nghiêng đậm
+          size: isParty ? 28 : 24,
+          bold: !isParty,
+          italics: !isParty,
+          underline: isParty ? { type: UnderlineType.SINGLE } : undefined,
           color: '000000',
         }),
       ],
@@ -422,7 +594,8 @@ export async function buildNd30DocxBlob(
             new TextRun({
               text: line.startsWith('-') ? line : `- ${line}`,
               font: FONT,
-              size: 22, // 11pt
+              // Đảng: 12pt đứng; Hành chính: 11pt đứng
+              size: isParty ? 24 : 22,
               color: '000000',
             }),
           ],
@@ -481,18 +654,21 @@ export async function buildNd30DocxBlob(
   bodyBlocks.push(
     new Paragraph({ spacing: { before: 240, after: 0 }, children: [] }),
     new Table({
-      width: { size: 100, type: WidthType.PERCENTAGE },
+      width: { size: usableWidthTwip, type: WidthType.DXA },
       borders: NO_BORDERS,
       rows: [
         new TableRow({
           children: [
             new TableCell({
-              width: { size: 50, type: WidthType.PERCENTAGE },
+              width: { size: Math.round(usableWidthTwip / 2), type: WidthType.DXA },
               borders: CELL_NO_BORDERS,
               children: leftFooterChildren,
             }),
             new TableCell({
-              width: { size: 50, type: WidthType.PERCENTAGE },
+              width: {
+                size: usableWidthTwip - Math.round(usableWidthTwip / 2),
+                type: WidthType.DXA,
+              },
               borders: CELL_NO_BORDERS,
               children: rightFooterChildren,
             }),
@@ -504,15 +680,17 @@ export async function buildNd30DocxBlob(
 
   const doc = new Document({
     creator: 'D-Tools',
-    description: 'Văn bản hành chính chuẩn hóa theo Nghị định 30/2020/NĐ-CP',
+    description: isParty
+      ? 'Văn bản của Đảng chuẩn hóa theo Quy định 399-QĐ/TW và Hướng dẫn 05-HD/VPTW'
+      : 'Văn bản hành chính chuẩn hóa theo Nghị định 30/2020/NĐ-CP',
     sections: [
       {
         properties: {
           titlePage: settings.includePageNumbers,
           page: {
             size: {
-              width: 11906, // A4 210mm
-              height: 16838, // A4 297mm
+              width: 11906,
+              height: 16838,
             },
             margin: {
               top: mmToTwip(settings.topMm),

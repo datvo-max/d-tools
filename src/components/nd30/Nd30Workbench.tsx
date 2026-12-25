@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   AlignLeft,
@@ -17,13 +17,34 @@ import { Nd30DocxTab } from './Nd30DocxTab';
 import { Nd30BuilderTab } from './Nd30BuilderTab';
 import { Nd30TextTab } from './Nd30TextTab';
 import {
+  createSampleDraft,
   DEFAULT_ND30_SETTINGS,
+  DOC_SYSTEM_INFO,
   ND30_REFERENCE_TABLE,
+  type Nd30DocSystem,
+  type Nd30DocType,
+  type Nd30DocumentDraft,
   type Nd30PageSettings,
 } from '@/lib/nd30/specs';
+import {
+  draftKey,
+  loadPersistedBundle,
+  savePersistedBundle,
+  type SavedDocumentSnapshot,
+} from '@/lib/nd30/storage';
 import { cn } from '@/lib/utils';
 
 type TabId = 'docx' | 'builder' | 'text';
+
+const DEFAULT_SAMPLE_TEXT = `cộng hòa xã hội chủ nghĩa việt nam
+Độc lập-Tự do-Hạnh phúc
+TP. Hồ Chí Minh, ngày 5 tháng 2 năm 2026
+
+Căn cứ Nghị định số 30/2020/nđ - cp ngày 5 tháng 03 năm 2020 của Chính phủ về công tác văn thư ;
+  •   Văn bản   chứa   nhiều khoảng trắng   thừa  , dấu câu đặt sai chỗ :chẳng hạn như ( thế này ).
+
+
+Đề nghị các đơn vị  triển khai thực hiện nghiêm túc./.`;
 
 const TABS: Array<{ id: TabId; label: string; desc: string; icon: typeof FileCheck2 }> = [
   {
@@ -35,7 +56,7 @@ const TABS: Array<{ id: TabId; label: string; desc: string; icon: typeof FileChe
   {
     id: 'builder',
     label: 'Soạn mới theo mẫu',
-    desc: 'Công văn, Quyết định, Thông báo, Tờ trình kèm xem trước A4',
+    desc: 'Hành chính (30/2020/NĐ-CP) & Văn bản Đảng, tự lưu IndexedDB',
     icon: FilePlus2,
   },
   {
@@ -47,9 +68,93 @@ const TABS: Array<{ id: TabId; label: string; desc: string; icon: typeof FileChe
 ];
 
 export function Nd30Workbench() {
-  const [tab, setTab] = useState<TabId>('docx');
+  const [tab, setTab] = useState<TabId>('builder');
+  const [hydrated, setHydrated] = useState(false);
+  const [activeSystem, setActiveSystem] = useState<Nd30DocSystem>('hanh-chinh');
+  const [activeDocType, setActiveDocType] = useState<Nd30DocType>('cong-van');
   const [settings, setSettings] = useState<Nd30PageSettings>(DEFAULT_ND30_SETTINGS);
+  const [drafts, setDrafts] = useState<Record<string, Nd30DocumentDraft>>({});
+  const [textCheckerInput, setTextCheckerInput] = useState(DEFAULT_SAMPLE_TEXT);
+  const [savedStatus, setSavedStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [showRef, setShowRef] = useState(false);
+
+  // Restore saved workspace state from IndexedDB on mount
+  useEffect(() => {
+    let active = true;
+    void loadPersistedBundle().then((bundle) => {
+      if (!active) return;
+      if (bundle) {
+        if (bundle.activeSystem) setActiveSystem(bundle.activeSystem);
+        if (bundle.activeDocType) setActiveDocType(bundle.activeDocType);
+        if (bundle.settings) setSettings({ ...DEFAULT_ND30_SETTINGS, ...bundle.settings });
+        if (bundle.drafts && typeof bundle.drafts === 'object') setDrafts(bundle.drafts);
+        if (typeof bundle.textCheckerInput === 'string') {
+          setTextCheckerInput(bundle.textCheckerInput);
+        }
+        setSavedStatus('saved');
+      }
+      setHydrated(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Debounced auto-save to IndexedDB whenever user edits drafts/settings/text
+  useEffect(() => {
+    if (!hydrated) return;
+    setSavedStatus('saving');
+    const timer = window.setTimeout(() => {
+      void savePersistedBundle({
+        activeSystem,
+        activeDocType,
+        settings,
+        drafts,
+        textCheckerInput,
+        updatedAt: Date.now(),
+      }).then((ok) => {
+        setSavedStatus(ok ? 'saved' : 'idle');
+      });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [hydrated, activeSystem, activeDocType, settings, drafts, textCheckerInput]);
+
+  const currentKey = draftKey(activeSystem, activeDocType);
+  const currentDraft =
+    drafts[currentKey] ?? createSampleDraft(activeDocType, activeSystem);
+
+  function handleSystemChange(nextSystem: Nd30DocSystem) {
+    setActiveSystem(nextSystem);
+    const allowed = DOC_SYSTEM_INFO[nextSystem].docTypes;
+    if (!allowed.includes(activeDocType)) {
+      setActiveDocType(allowed[0]);
+    }
+  }
+
+  function handleDraftChange(next: Nd30DocumentDraft) {
+    setDrafts((prev) => ({
+      ...prev,
+      [draftKey(next.docSystem, next.docType)]: next,
+    }));
+  }
+
+  function handleResetCurrentTemplate() {
+    setDrafts((prev) => {
+      const next = { ...prev };
+      delete next[currentKey];
+      return next;
+    });
+  }
+
+  function handleLoadSnapshot(snap: SavedDocumentSnapshot) {
+    setActiveSystem(snap.docSystem);
+    setActiveDocType(snap.docType);
+    setSettings({ ...DEFAULT_ND30_SETTINGS, ...snap.settings });
+    setDrafts((prev) => ({
+      ...prev,
+      [draftKey(snap.docSystem, snap.docType)]: snap.draft,
+    }));
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
@@ -61,22 +166,22 @@ export function Nd30Workbench() {
           Trang chủ
         </Link>
         <ChevronRight className="h-3.5 w-3.5" />
-        <span className="font-medium text-ink">Chuẩn hóa văn bản 30/2020/NĐ-CP</span>
+        <span className="font-medium text-ink">Chuẩn hóa văn bản 30/2020/NĐ-CP &amp; Đảng</span>
       </nav>
 
       <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
         <div className="space-y-3">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-text">
             <Sparkles className="h-3.5 w-3.5" />
-            Văn bản &amp; Hành chính · Phụ lục I
+            Văn bản &amp; Hành chính · Đảng
           </span>
           <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-            Chuẩn hóa văn bản Nghị định 30/2020/NĐ-CP
+            Chuẩn hóa văn bản 30/2020/NĐ-CP &amp; Đảng
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
-            Tự động kiểm tra và định dạng văn bản hành chính Việt Nam đúng thể thức: khổ A4, lề
-            chuẩn, font Times New Roman (Unicode), ngày tháng, Quốc hiệu/Tiêu ngữ và đánh số trang
-            giữa lề trên.
+            Hỗ trợ cả <strong>văn bản hành chính</strong> (Nghị định 30/2020/NĐ-CP) và{' '}
+            <strong>văn bản của Đảng</strong> (Quy định 399-QĐ/TW &amp; Hướng dẫn 05-HD/VPTW). Tự
+            động lưu nháp bằng IndexedDB ngay trên trình duyệt để bạn tái sử dụng bất kỳ lúc nào.
           </p>
         </div>
 
@@ -124,9 +229,25 @@ export function Nd30Workbench() {
       {tab === 'docx' ? (
         <Nd30DocxTab settings={settings} onSettingsChange={setSettings} />
       ) : tab === 'builder' ? (
-        <Nd30BuilderTab settings={settings} onSettingsChange={setSettings} />
+        <Nd30BuilderTab
+          docSystem={activeSystem}
+          docType={activeDocType}
+          draft={currentDraft}
+          settings={settings}
+          savedStatus={savedStatus}
+          onSystemChange={handleSystemChange}
+          onDocTypeChange={setActiveDocType}
+          onDraftChange={handleDraftChange}
+          onResetCurrentTemplate={handleResetCurrentTemplate}
+          onSettingsChange={setSettings}
+          onLoadSnapshot={handleLoadSnapshot}
+        />
       ) : (
-        <Nd30TextTab settings={settings} />
+        <Nd30TextTab
+          settings={settings}
+          input={textCheckerInput}
+          onInputChange={setTextCheckerInput}
+        />
       )}
 
       {/* Collapsible quick reference table */}
@@ -139,7 +260,7 @@ export function Nd30Workbench() {
         >
           <span className="inline-flex items-center gap-2.5 text-sm font-bold text-ink">
             <BookOpen className="h-4 w-4 text-accent" />
-            Bảng tra cứu nhanh thể thức Nghị định 30/2020/NĐ-CP
+            Bảng tra cứu nhanh thể thức 30/2020/NĐ-CP &amp; Văn bản Đảng (05-HD/VPTW)
           </span>
           {showRef ? (
             <ChevronUp className="h-4 w-4 text-ink-subtle" />
@@ -161,10 +282,10 @@ export function Nd30Workbench() {
               <tbody className="divide-y divide-line">
                 {ND30_REFERENCE_TABLE.map((row) => (
                   <tr key={row.component}>
-                    <td className="px-5 py-2.5 font-semibold text-ink whitespace-nowrap">
+                    <td className="whitespace-nowrap px-5 py-2.5 font-semibold text-ink">
                       {row.component}
                     </td>
-                    <td className="px-5 py-2.5 font-mono text-xs text-accent-text whitespace-nowrap">
+                    <td className="whitespace-nowrap px-5 py-2.5 font-mono text-xs text-accent-text">
                       {row.spec}
                     </td>
                     <td className="px-5 py-2.5 text-ink-muted">{row.note}</td>

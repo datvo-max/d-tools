@@ -1,8 +1,8 @@
-# D-Tools (`v1.3.2`)
+# D-Tools (`v1.4.0`)
 
 Bộ công cụ web miễn phí với tông màu **xanh lá mạ**, hỗ trợ giao diện **Sáng / Tối / Theo hệ thống**, và ưu tiên quyền riêng tư: **100% thao tác PDF chạy trực tiếp trên trình duyệt** (không tải tệp lên máy chủ).
 
-## Tính năng hiện có (`v1.3.2`)
+## Tính năng hiện có (`v1.4.0`)
 
 ### Trang chủ
 - Giới thiệu hệ sinh thái các bộ công cụ (**PDF Tools** sẵn sàng, cùng lộ trình các bộ công cụ tiếp theo).
@@ -33,7 +33,7 @@ Bộ công cụ web miễn phí với tông màu **xanh lá mạ**, hỗ trợ g
 
 ### Văn bản 30/2020/NĐ-CP (`/van-ban`)
 - **Chuẩn hóa file `.DOCX` có sẵn** — Tự động ép khổ A4, lề chuẩn Nghị định 30/2020/NĐ-CP, font Times New Roman (Unicode), căn đều/lùi đầu dòng chính văn, đánh số trang giữa lề trên (ẩn trang 1) và báo cáo chi tiết Trước/Sau.
-- **Soạn mới theo mẫu chuẩn** — Công văn, Quyết định, Thông báo, Tờ trình kèm xem trước trang A4 trực tiếp và tải file Word `.DOCX`.
+- **Soạn mới theo mẫu chuẩn** — Hỗ trợ **Văn bản hành chính** (30/2020/NĐ-CP: Công văn, Quyết định, Thông báo, Tờ trình) và **Văn bản của Đảng** (399-QĐ/TW & 05-HD/VPTW: Công văn, Nghị quyết, Quyết định, Thông báo, Kế hoạch) kèm xem trước trang A4, đường kẻ ngang chuẩn tỉ lệ, lưu nháp tự động bằng **IndexedDB** và tải file Word `.DOCX`.
 - **Soát & chuẩn hóa văn bản thuần** — Tự sửa dấu cách thừa, dấu câu, ngày tháng đúng quy tắc 30/2020/NĐ-CP (ngày `<10` & tháng `1, 2` thêm số `0`; tháng `3–9` không thêm), Quốc hiệu/Tiêu ngữ và kèm bảng tra cứu nhanh Phụ lục I.
 
 ## Tùy chỉnh thông tin cá nhân & VietQR Donate

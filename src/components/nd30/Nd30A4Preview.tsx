@@ -13,6 +13,7 @@ interface Nd30A4PreviewProps {
 }
 
 export function Nd30A4Preview({ draft, settings }: Nd30A4PreviewProps) {
+  const isParty = draft.docSystem === 'dang';
   const docMeta = DOC_TYPE_LABELS[draft.docType];
   const recipients = draft.recipients
     .split('\n')
@@ -28,17 +29,32 @@ export function Nd30A4Preview({ draft, settings }: Nd30A4PreviewProps) {
     .map((l) => l.trim())
     .filter(Boolean);
 
-  // Convert mm to % of A4 width (210mm) and height (297mm) so preview scales authentically
   const padTop = `${(settings.topMm / 297) * 100}%`;
   const padBottom = `${(settings.bottomMm / 297) * 100}%`;
   const padLeft = `${(settings.leftMm / 210) * 100}%`;
   const padRight = `${(settings.rightMm / 210) * 100}%`;
   const bodyFontPx = settings.bodyFontSizePt === 14 ? 10.5 : 9.8;
 
+  const rawDocNo = draft.docNumber.trim() || (isParty ? '...-.../...' : '.../...');
+  const numberDisplay = isParty
+    ? `Số ${rawDocNo.replace(/^Số:?\s*/i, '')}`
+    : `Số: ${rawDocNo.replace(/^Số:?\s*/i, '')}`;
+
+  const subjectLine = (() => {
+    const subj = draft.subject.trim();
+    if (!subj) return '';
+    if (isParty) {
+      return /^(về việc|v\/v)/i.test(subj) ? subj : `về việc ${subj}`;
+    }
+    return /^v\/v/i.test(subj) ? subj : `V/v ${subj}`;
+  })();
+
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between text-xs text-ink-muted">
-        <span className="font-semibold">Xem trước trang A4 (Times New Roman)</span>
+        <span className="font-semibold">
+          Xem trước trang A4 ({isParty ? 'Thể thức Đảng' : 'Thể thức NĐ30'})
+        </span>
         <span className="font-mono text-[11px] text-ink-subtle">
           Lề: {settings.topMm}/{settings.bottomMm}/{settings.leftMm}/{settings.rightMm} mm
         </span>
@@ -62,39 +78,72 @@ export function Nd30A4Preview({ draft, settings }: Nd30A4PreviewProps) {
             lineHeight: settings.lineSpacing,
           }}
         >
-          {/* Header table */}
-          <div className="grid grid-cols-12 gap-2 text-center">
+          {/* Header block */}
+          <div className="grid grid-cols-12 items-start gap-2 text-center">
             <div className="col-span-5 flex flex-col items-center">
               {draft.parentOrg.trim() ? (
                 <p className="text-[0.86em] uppercase leading-tight">
                   {draft.parentOrg.trim()}
                 </p>
               ) : null}
-              <p className="text-[0.86em] font-bold uppercase leading-tight">
-                {draft.issuingOrg.trim() || 'TÊN CƠ QUAN BAN HÀNH'}
-              </p>
-              <div className="my-1 h-[1px] w-[42%] bg-black" />
-              <p className="mt-0.5 text-[0.92em]">
-                Số: {draft.docNumber.trim() || '.../...'}
-              </p>
-              {draft.docType === 'cong-van' && draft.subject.trim() ? (
-                <p className="mt-0.5 text-[0.86em] leading-snug">
-                  {/^v\/v/i.test(draft.subject.trim())
-                    ? draft.subject.trim()
-                    : `V/v ${draft.subject.trim()}`}
+
+              {/* Inline wrapper so horizontal rule is measured relative to the EXACT text width */}
+              <div className="inline-flex flex-col items-center">
+                <p className="text-[0.86em] font-bold uppercase leading-tight">
+                  {draft.issuingOrg.trim() || 'TÊN CƠ QUAN BAN HÀNH'}
+                </p>
+                {isParty ? (
+                  <span className="mt-0.5 text-[1em] leading-none">*</span>
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="mt-[2px] block h-[1px] w-[42%] bg-black"
+                  />
+                )}
+              </div>
+
+              <p className="mt-1 text-[0.92em]">{numberDisplay}</p>
+
+              {draft.docType === 'cong-van' && subjectLine ? (
+                <p
+                  className={`mt-0.5 text-[0.85em] leading-snug ${isParty ? 'italic' : ''}`}
+                >
+                  {subjectLine}
                 </p>
               ) : null}
             </div>
 
             <div className="col-span-7 flex flex-col items-center">
-              <p className="text-[0.86em] font-bold uppercase leading-tight">
-                CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
-              </p>
-              <p className="text-[0.93em] font-bold leading-tight">
-                Độc lập - Tự do - Hạnh phúc
-              </p>
-              <div className="my-1 h-[1px] w-[62%] bg-black" />
-              <p className="mt-0.5 text-[0.93em] italic">
+              {isParty ? (
+                <div className="inline-flex flex-col items-center">
+                  <p className="whitespace-nowrap text-[0.96em] font-bold uppercase leading-tight">
+                    ĐẢNG CỘNG SẢN VIỆT NAM
+                  </p>
+                  {/* Exact 100% length of "ĐẢNG CỘNG SẢN VIỆT NAM" */}
+                  <span
+                    aria-hidden="true"
+                    className="mt-[2px] block h-[1px] w-full bg-black"
+                  />
+                </div>
+              ) : (
+                <>
+                  <p className="whitespace-nowrap text-[0.84em] font-bold uppercase leading-tight">
+                    CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+                  </p>
+                  <div className="inline-flex flex-col items-center">
+                    <p className="whitespace-nowrap text-[0.93em] font-bold leading-tight">
+                      Độc lập - Tự do - Hạnh phúc
+                    </p>
+                    {/* Exact 100% length of "Độc lập - Tự do - Hạnh phúc" */}
+                    <span
+                      aria-hidden="true"
+                      className="mt-[2px] block h-[1px] w-full bg-black"
+                    />
+                  </div>
+                </>
+              )}
+
+              <p className="mt-1 text-[0.92em] italic">
                 {formatNd30Date(draft.place, draft.date)}
               </p>
             </div>
@@ -103,12 +152,16 @@ export function Nd30A4Preview({ draft, settings }: Nd30A4PreviewProps) {
           {/* Heading & Subject for non-Công văn */}
           {draft.docType !== 'cong-van' ? (
             <div className="mt-4 flex flex-col items-center text-center">
-              <p className="text-[1.06em] font-bold uppercase">{docMeta.heading}</p>
+              <p className="text-[1.08em] font-bold uppercase">{docMeta.heading}</p>
               {draft.subject.trim() ? (
-                <>
+                <div className="inline-flex max-w-[85%] flex-col items-center">
                   <p className="font-bold leading-snug">{draft.subject.trim()}</p>
-                  <div className="my-1 h-[1px] w-[28%] bg-black" />
-                </>
+                  {/* 42% (within 1/3 - 1/2) of the actual subject line width */}
+                  <span
+                    aria-hidden="true"
+                    className="mt-[2px] block h-[1px] w-[42%] bg-black"
+                  />
+                </div>
               ) : null}
             </div>
           ) : (
@@ -117,12 +170,12 @@ export function Nd30A4Preview({ draft, settings }: Nd30A4PreviewProps) {
 
           {/* Kính gửi */}
           {recipients.length === 1 ? (
-            <p className="my-2 text-center">
+            <p className={`my-2 text-center ${isParty ? 'italic' : ''}`}>
               Kính gửi: {recipients[0].replace(/^-\s*/, '')}.
             </p>
           ) : recipients.length > 1 ? (
             <div className="my-2 pl-[18%]">
-              <p>Kính gửi:</p>
+              <p className={isParty ? 'italic' : ''}>Kính gửi:</p>
               <div className="pl-[14%]">
                 {recipients.map((rec, i) => (
                   <p key={i}>
@@ -137,9 +190,20 @@ export function Nd30A4Preview({ draft, settings }: Nd30A4PreviewProps) {
           {/* Body paragraphs */}
           <div className="mt-1 space-y-1.5 text-justify">
             {bodyLines.map((line, i) => {
-              if (/^QUYẾT ĐỊNH:$/.test(line)) {
+              if (/^(QUYẾT ĐỊNH:|QUYẾT NGHỊ:|BAN THƯỜNG VỤ .* QUYẾT ĐỊNH:)$/i.test(line)) {
                 return (
                   <p key={i} className="my-2 text-center font-bold">
+                    {line}
+                  </p>
+                );
+              }
+              if (/^(I|II|III|IV|V|VI)\.\s+/.test(line)) {
+                return (
+                  <p
+                    key={i}
+                    style={{ textIndent: `${settings.firstLineIndentCm === 1.27 ? 20 : 16}px` }}
+                    className="font-bold text-left"
+                  >
                     {line}
                   </p>
                 );
@@ -166,8 +230,22 @@ export function Nd30A4Preview({ draft, settings }: Nd30A4PreviewProps) {
           {/* Footer: Nơi nhận + Signer */}
           <div className="mt-5 grid grid-cols-2 gap-3">
             <div className="text-left">
-              <p className="text-[0.86em] font-bold italic">Nơi nhận:</p>
-              <div className="text-[0.78em] leading-snug">
+              <p
+                className={
+                  isParty
+                    ? 'text-[0.96em] underline underline-offset-2'
+                    : 'text-[0.86em] font-bold italic'
+                }
+              >
+                Nơi nhận:
+              </p>
+              <div
+                className={
+                  isParty
+                    ? 'mt-0.5 text-[0.86em] leading-snug'
+                    : 'text-[0.78em] leading-snug'
+                }
+              >
                 {(ccLines.length > 0 ? ccLines : ['Như trên;', 'Lưu: VT.']).map((line, i) => (
                   <p key={i}>{line.startsWith('-') ? line : `- ${line}`}</p>
                 ))}

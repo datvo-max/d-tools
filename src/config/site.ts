@@ -44,7 +44,7 @@ export const siteConfig = {
   tagline: 'Bộ công cụ web miễn phí, xử lý trực tiếp trên trình duyệt',
   description:
     'Tập hợp các tiện ích nhanh gọn cho PDF và công việc hằng ngày. Mọi tệp đều được xử lý ngay trên thiết bị của bạn — không tải lên máy chủ, đảm bảo riêng tư tuyệt đối.',
-  version: '1.3.2',
+  version: '1.4.0',
   repoUrl: 'https://github.com/datvo-max/d-tools',
   author: {
     /** Tên hiển thị — chỉnh sửa trực tiếp tại đây */
@@ -117,11 +117,11 @@ export const siteConfig = {
       id: 'van-ban',
       name: 'Văn bản 30/2020/NĐ-CP',
       description:
-        'Chuẩn hóa file Word (.docx), soạn mới Công văn/Quyết định/Thông báo/Tờ trình kèm xem trước A4 và soát lỗi chính tả ngày tháng theo Nghị định 30/2020/NĐ-CP.',
+        'Chuẩn hóa file Word (.docx), soạn mới văn bản hành chính (30/2020/NĐ-CP) và văn bản của Đảng (399-QĐ/TW · 05-HD/VPTW) kèm xem trước A4 và tự lưu IndexedDB.',
       href: '/van-ban',
       status: 'active',
       badge: 'Mới · Sẵn sàng',
-      highlights: ['Chuẩn hóa .DOCX', 'Soạn mẫu A4', 'Soát ngày tháng', 'Tra cứu NĐ30'],
+      highlights: ['Chuẩn hóa .DOCX', 'Mẫu NĐ30 & Đảng', 'Lưu nháp IndexedDB', 'Tra cứu NĐ30'],
       icon: 'type',
     },
     {

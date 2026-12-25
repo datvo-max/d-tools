@@ -7,18 +7,13 @@ import { buildPlainTextDocxBlob } from '@/lib/nd30/docx-builder';
 import { normalizeNd30Text, type TextNormalizeResult } from '@/lib/nd30/text-normalizer';
 import type { Nd30PageSettings } from '@/lib/nd30/specs';
 
-const SAMPLE_MESSY = `cộng hòa xã hội chủ nghĩa việt nam
-Độc lập-Tự do-Hạnh phúc
-TP. Hồ Chí Minh, ngày 5 tháng 2 năm 2026
+interface Nd30TextTabProps {
+  settings: Nd30PageSettings;
+  input: string;
+  onInputChange: (next: string) => void;
+}
 
-Căn cứ Nghị định số 30/2020/nđ - cp ngày 5 tháng 03 năm 2020 của Chính phủ về công tác văn thư ;
-  •   Văn bản   chứa   nhiều khoảng trắng   thừa  , dấu câu đặt sai chỗ :chẳng hạn như ( thế này ).
-
-
-Đề nghị các đơn vị  triển khai thực hiện nghiêm túc./.`;
-
-export function Nd30TextTab({ settings }: { settings: Nd30PageSettings }) {
-  const [input, setInput] = useState(SAMPLE_MESSY);
+export function Nd30TextTab({ settings, input, onInputChange }: Nd30TextTabProps) {
   const [result, setResult] = useState<TextNormalizeResult | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -48,11 +43,11 @@ export function Nd30TextTab({ settings }: { settings: Nd30PageSettings }) {
       <div className="grid gap-4 lg:grid-cols-2">
         <label className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold text-ink-muted">
-            <span>Văn bản gốc cần soát &amp; chuẩn hóa</span>
+            <span>Văn bản gốc cần soát &amp; chuẩn hóa (tự lưu IndexedDB)</span>
             <button
               type="button"
               onClick={() => {
-                setInput('');
+                onInputChange('');
                 setResult(null);
               }}
               className="font-normal text-ink-subtle hover:text-ink cursor-pointer"
@@ -63,7 +58,7 @@ export function Nd30TextTab({ settings }: { settings: Nd30PageSettings }) {
           <textarea
             rows={10}
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => onInputChange(e.target.value)}
             placeholder="Dán nội dung văn bản hành chính vào đây..."
             className="w-full rounded-2xl border border-line-strong bg-canvas p-4 text-sm leading-relaxed text-ink outline-none focus:border-accent"
           />
