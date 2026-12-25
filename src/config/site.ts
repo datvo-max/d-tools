@@ -44,7 +44,7 @@ export const siteConfig = {
   tagline: 'Bộ công cụ web miễn phí, xử lý trực tiếp trên trình duyệt',
   description:
     'Tập hợp các tiện ích nhanh gọn cho PDF và công việc hằng ngày. Mọi tệp đều được xử lý ngay trên thiết bị của bạn — không tải lên máy chủ, đảm bảo riêng tư tuyệt đối.',
-  version: '1.4.0',
+  version: '1.4.1',
   repoUrl: 'https://github.com/datvo-max/d-tools',
   author: {
     /** Tên hiển thị — chỉnh sửa trực tiếp tại đây */

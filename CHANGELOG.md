@@ -2,6 +2,11 @@
 
 Tất cả thay đổi đáng chú ý của **D-Tools** sẽ được ghi lại tại đây.
 
+## [1.4.1] - 2026-12-25
+
+### Cập nhật
+- Thiết kế lại phần **Hero** để hiển thị đầy đủ cả 3 bộ công cụ (**Văn bản 30/2020/NĐ-CP & Đảng**, **PDF Tools**, **QR & Tiện ích**) cùng lối vào **Góp ý xây dựng**, trong đó ưu tiên nổi bật **Chuẩn hóa văn bản** ở vị trí chính và thẻ đầu tiên.
+
 ## [1.4.0] - 2026-12-25
 
 ### Thêm mới & Cải thiện

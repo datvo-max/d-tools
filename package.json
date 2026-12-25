@@ -1,6 +1,6 @@
 {
   "name": "d-tools",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
   "description": "D-Tools — Bộ công cụ web miễn phí, nhanh gọn và bảo mật xử lý trực tiếp trên trình duyệt.",
   "engines": {
