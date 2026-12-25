@@ -13,7 +13,7 @@ const NAV_ITEMS = [
   { href: '/', label: 'Trang chủ' },
   { href: '/pdf', label: 'PDF Tools' },
   { href: '/qr', label: 'QR & Tiện ích' },
-  { href: '/van-ban', label: 'Văn bản NĐ 30' },
+  { href: '/van-ban', label: 'Văn bản NĐ30' },
   { href: '/gop-y', label: 'Góp ý' },
   { href: '/#donate', label: 'Ủng hộ' },
 ];

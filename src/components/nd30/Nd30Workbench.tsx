@@ -61,7 +61,7 @@ export function Nd30Workbench() {
           Trang chủ
         </Link>
         <ChevronRight className="h-3.5 w-3.5" />
-        <span className="font-medium text-ink">Chuẩn hóa văn bản NĐ 30/2020</span>
+        <span className="font-medium text-ink">Chuẩn hóa văn bản 30/2020/NĐ-CP</span>
       </nav>
 
       <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">

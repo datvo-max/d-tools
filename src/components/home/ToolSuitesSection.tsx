@@ -29,7 +29,7 @@ export function ToolSuitesSection() {
           <p className="mt-2 max-w-2xl text-sm text-ink-muted sm:text-base">
             Khám phá 3 bộ công cụ đã sẵn sàng: <strong>PDF Tools</strong> (10 tính năng),{' '}
             <strong>QR &amp; Tiện ích</strong> (8 tính năng) và{' '}
-            <strong>Văn bản NĐ 30/2020</strong>.
+            <strong>Văn bản 30/2020/NĐ-CP</strong>.
           </p>
         </div>
         <Link

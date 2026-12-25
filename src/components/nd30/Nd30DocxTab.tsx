@@ -76,7 +76,7 @@ export function Nd30DocxTab({ settings, onSettingsChange }: Nd30DocxTabProps) {
             setError(null);
           }}
           title="Chọn hoặc kéo thả file Word (.docx) cần chuẩn hóa"
-          description="Tự động chuyển sang khổ A4, lề chuẩn NĐ 30/2020, font Times New Roman, căn đều/lùi đầu dòng chính văn, đánh số trang giữa lề trên và sửa lỗi ngày tháng/dấu câu."
+          description="Tự động chuyển sang khổ A4, lề chuẩn 30/2020/NĐ-CP, font Times New Roman, căn đều/lùi đầu dòng chính văn, đánh số trang giữa lề trên và sửa lỗi ngày tháng/dấu câu."
         />
       ) : (
         <div className="space-y-5 rounded-3xl border border-line bg-surface p-5 sm:p-6">
@@ -156,7 +156,7 @@ export function Nd30DocxTab({ settings, onSettingsChange }: Nd30DocxTabProps) {
             ) : (
               <>
                 <Wand2 className="h-4 w-4" />
-                Chuẩn hóa theo NĐ 30/2020
+                Chuẩn hóa theo 30/2020/NĐ-CP
               </>
             )}
           </button>

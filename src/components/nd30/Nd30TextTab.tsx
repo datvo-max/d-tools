@@ -116,7 +116,7 @@ export function Nd30TextTab({ settings }: { settings: Nd30PageSettings }) {
           className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-canvas px-4 py-2.5 text-sm font-semibold text-ink hover:border-accent hover:text-accent-text disabled:opacity-50 cursor-pointer"
         >
           <Download className="h-4 w-4" />
-          Xuất .DOCX chuẩn lề NĐ 30
+          Xuất .DOCX chuẩn lề NĐ30
         </button>
       </div>
 
@@ -125,7 +125,7 @@ export function Nd30TextTab({ settings }: { settings: Nd30PageSettings }) {
           {[
             { label: 'Khoảng trắng thừa', value: result.stats.multiSpacesFixed },
             { label: 'Dấu câu & ngoặc', value: result.stats.punctuationFixed },
-            { label: 'Ngày tháng NĐ 30', value: result.stats.datesFixed },
+            { label: 'Ngày tháng NĐ30', value: result.stats.datesFixed },
             { label: 'Quốc hiệu / Tiêu ngữ', value: result.stats.mottoFixed },
             { label: 'Gạch đầu dòng', value: result.stats.bulletsFixed },
             { label: 'Dòng trống dư', value: result.stats.emptyLinesCollapsed },

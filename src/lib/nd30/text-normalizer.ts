@@ -105,7 +105,7 @@ export function normalizeNd30Line(
         const m = Number(mStr);
         if (d < 1 || d > 31 || m < 1 || m > 12) return full;
         const normalizedDay = d < 10 ? `0${d}` : String(d);
-        // NĐ 30/2020: tháng 1 và tháng 2 phải có số 0 phía trước; tháng 3-12 KHÔNG có số 0
+        // 30/2020/NĐ-CP: tháng 1 và tháng 2 phải có số 0 phía trước; tháng 3-12 KHÔNG có số 0
         const normalizedMonth = m === 1 || m === 2 ? `0${m}` : String(m);
         const replacement = `${wDay} ${normalizedDay} ${wMonth} ${normalizedMonth} ${wYear} ${yStr}`;
         if (replacement !== full) datesFixed++;

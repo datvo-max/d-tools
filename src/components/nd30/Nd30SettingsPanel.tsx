@@ -16,7 +16,7 @@ export function Nd30SettingsPanel({ settings, onChange }: Nd30SettingsPanelProps
     <div className="space-y-4 rounded-2xl border border-line bg-canvas p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-bold uppercase tracking-wider text-accent-text">
-          Thông số kỹ thuật (Biên độ chuẩn NĐ 30/2020)
+          Thông số kỹ thuật (Biên độ chuẩn 30/2020/NĐ-CP)
         </p>
         <span className="font-mono text-[11px] text-ink-subtle">A4 · Times New Roman</span>
       </div>

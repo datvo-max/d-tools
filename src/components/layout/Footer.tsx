@@ -30,7 +30,7 @@ export function Footer() {
               QR &amp; Tiện ích
             </Link>
             <Link href="/van-ban" className="text-ink-muted transition-colors hover:text-accent-text">
-              Văn bản NĐ 30
+              Văn bản NĐ30
             </Link>
             <Link href="/gop-y" className="text-ink-muted transition-colors hover:text-accent-text">
               Góp ý

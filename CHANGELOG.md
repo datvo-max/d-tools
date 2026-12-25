@@ -2,6 +2,11 @@
 
 Tất cả thay đổi đáng chú ý của **D-Tools** sẽ được ghi lại tại đây.
 
+## [1.3.2] - 2026-12-25
+
+### Cập nhật
+- Đồng bộ cách viết ký hiệu Nghị định trên toàn bộ giao diện & tài liệu: hiển thị đầy đủ **`30/2020/NĐ-CP`** ở nơi đủ chỗ và viết tắt gọn **`NĐ30`** (không kèm `/2020`) ở các nhãn/nút hẹp.
+
 ## [1.3.1] - 2026-12-25
 
 ### Sửa lỗi & Cải thiện
